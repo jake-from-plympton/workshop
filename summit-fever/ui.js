@@ -131,7 +131,6 @@
     SF.LEGS.forEach((l, i) => {
       const seg = document.createElement('div'); seg.className = 'seg-leg'; seg.style.flex = String(l.mi);
       seg.textContent = String(i + 1);
-      if (l.aid && l.aid !== 'finish') { const a = document.createElement('span'); a.className = 'aidpin'; a.textContent = '💧'; seg.appendChild(a); }
       strip.appendChild(seg);
     });
   }
