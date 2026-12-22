@@ -434,34 +434,43 @@
     }
   }
 
-  // invite: make a group race for this course
-  $('inviteBtn').addEventListener('click', async () => {
+  // invite: one press makes the group race (if needed) and copies its link
+  const INVITE_LABEL = '🔗 Copy invite link';
+  function inviteDone(msg) {
+    const btn = $('inviteBtn');
+    btn.textContent = msg; btn.classList.add('copied');
+    clearTimeout(inviteDone.t);
+    inviteDone.t = setTimeout(() => { btn.textContent = INVITE_LABEL; btn.classList.remove('copied'); }, 2500);
+  }
+  function inviteFallback(url, msg) {
+    $('inviteLink').value = url || '';
+    $('inviteBox').hidden = !url;
+    $('inviteNote').textContent = msg;
+    if (url) { const i = $('inviteLink'); i.focus(); i.select(); }
+  }
+  $('inviteBtn').addEventListener('click', () => {
     const name = $('nameInput').value.trim();
-    if (!name) { $('nameInput').focus(); $('nameInput').placeholder = 'Add your name first'; return; }
+    if (!name) { $('nameInput').focus(); $('nameInput').placeholder = 'Add your name first'; $('inviteNote').textContent = 'Add your name first, so friends know who invited them.'; return; }
     store.set('name', name);
-    const btn = $('inviteBtn'); btn.disabled = true;
-    try {
-      if (!group) {
-        const code = await rpc('cp_create_challenge', { p_course: course, p_host: name });
-        group = { code, course, host: name, entries: [] }; courseKind = 'group';
-        history.replaceState(null, '', '?c=' + code);
-        refreshTitle();
-      }
-      $('inviteLink').value = groupUrl(group.code);
-      $('inviteBox').hidden = false; $('inviteShareBtn').hidden = !navigator.share;
-      $('inviteCopyBtn').style.gridColumn = navigator.share ? '' : '1 / -1';
-      $('inviteNote').textContent = '';
-    } catch (e) {
-      $('inviteNote').textContent = 'Couldn\u2019t make the race just now. Try again in a moment.'; $('inviteBox').hidden = false;
+    $('inviteNote').textContent = ''; $('inviteBox').hidden = true;
+    const linkP = group ? Promise.resolve(groupUrl(group.code)) : rpc('cp_create_challenge', { p_course: course, p_host: name }).then(code => {
+      group = { code, course, host: name, entries: [] }; courseKind = 'group';
+      history.replaceState(null, '', '?c=' + code);
+      refreshTitle();
+      return groupUrl(code);
+    });
+    let copyP;
+    // Copy inside the same tap (Safari needs that), even while the link is still being made.
+    if (navigator.clipboard && window.isSecureContext && window.ClipboardItem && navigator.clipboard.write) {
+      copyP = navigator.clipboard.write([new ClipboardItem({ 'text/plain': linkP.then(u => new Blob([u], { type: 'text/plain' })) })]);
+    } else {
+      copyP = linkP.then(u => copyText(u));
     }
-    btn.disabled = false;
+    copyP.then(() => inviteDone('✓ Link copied'))
+      .catch(() => linkP.then(u => copyText(u)).then(() => inviteDone('✓ Link copied')))
+      .catch(() => linkP.then(u => inviteFallback(u, 'Couldn\u2019t copy automatically. Press and hold the link to copy it.'),
+        () => inviteFallback('', 'Couldn\u2019t make the race just now. Try again in a moment.')));
   });
-  const inviteText = () => 'Race me up Crooked Peak. Everyone who opens this joins the same leaderboard: ' + $('inviteLink').value;
-  $('inviteCopyBtn').addEventListener('click', () => {
-    copyText(inviteText()).then(() => { $('inviteNote').textContent = 'Copied. Send it to as many people as you want.'; },
-      () => { $('inviteNote').textContent = 'Couldn\u2019t copy. Press and hold the link above instead.'; });
-  });
-  $('inviteShareBtn').addEventListener('click', () => { navigator.share({ text: inviteText() }).catch(() => {}); });
   $('nameInput').addEventListener('input', () => { if (group) refreshTitle(); });
 
   function copyText(t) {

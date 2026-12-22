@@ -168,3 +168,6 @@ h1 { margin: 4px 0 0; font-size: clamp(44px, 13vw, 64px); line-height: .95; font
 .board li.out span { color: var(--red); font-weight: 700; font-size: 13px; }
 .board .more { color: var(--muted); font-size: 13px; justify-content: center; }
 .board .more::before { content: none; }
+
+.btn.invite.copied { background: rgba(63,208,160,.25); border-color: rgba(63,208,160,.7); }
+.invite-help { margin: 6px 0 0; text-align: center; color: var(--muted); font-size: 13px; }

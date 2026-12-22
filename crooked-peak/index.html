@@ -8,7 +8,7 @@
   <title>Crooked Peak</title>
   <meta name="description" content="A mountain marathon. Water, weather, shortcuts and one very strict cutoff.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛰️</text></svg>">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
   <div class="app">
@@ -70,16 +70,12 @@
         </div>
 
         <button id="startBtn" class="btn primary big" type="button">Start the race</button>
-        <button id="inviteBtn" class="btn invite" type="button">👥 Invite friends to race this course</button>
+        <button id="inviteBtn" class="btn invite" type="button">🔗 Copy invite link</button>
+        <p class="invite-help">Paste it to anyone. Everyone who races it lands on one leaderboard.</p>
         <div class="invite-box" id="inviteBox" hidden>
-          <p>Send this link to as many people as you want. Everyone who races it lands on the same leaderboard.</p>
-          <input id="inviteLink" readonly>
-          <div class="btn-row">
-            <button id="inviteShareBtn" class="btn primary" type="button">Share link</button>
-            <button id="inviteCopyBtn" class="btn" type="button">Copy link</button>
-          </div>
-          <p id="inviteNote" class="copy-note" aria-live="polite"></p>
+          <input id="inviteLink" readonly aria-label="Invite link">
         </div>
+        <p id="inviteNote" class="copy-note" aria-live="polite"></p>
       </div>
 
       <ul class="howto">
@@ -154,8 +150,8 @@
     </section>
 
   </div>
-  <script src="content.js?v=9"></script>
-  <script src="engine.js?v=9"></script>
-  <script src="ui.js?v=9"></script>
+  <script src="content.js?v=10"></script>
+  <script src="engine.js?v=10"></script>
+  <script src="ui.js?v=10"></script>
 </body>
 </html>
