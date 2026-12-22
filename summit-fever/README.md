@@ -16,6 +16,10 @@ Game #2 from the Jake & Jared Workshop. A one-player mountain race for phones: t
 - Every course number gives the same weather, rival pace and trail events, and the same luck for the same choice. That makes times comparable.
 - With no number, everyone gets the same "today's course". `?course=1234` opens a specific one, and the share text includes that link.
 
+## Testing
+
+Add `#demo` to the address (for example `.../summit-fever/?course=777#demo`) to watch a bot play a whole race in about a minute.
+
 ## Adding group voting later
 
 The engine already works one decision at a time:

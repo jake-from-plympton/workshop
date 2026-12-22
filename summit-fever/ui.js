@@ -287,6 +287,7 @@
     $('shareText').textContent = SF.shareText(state, shareUrl(state.seed));
     $('copyNote').textContent = '';
     $('shareBtn').hidden = !navigator.share;
+    $('copyBtn').style.gridColumn = navigator.share ? '' : '1 / -1';
     show('resultScreen');
   }
 
