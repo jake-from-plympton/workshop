@@ -22,16 +22,16 @@
 
   // 10 legs, up and back. cutoff = race minutes allowed to arrive.
   SF.LEGS = [
-    { to: 'Switchback Alley', mi: 3.0, gain: 1800, intro: 'The gun goes off in Old Town Square. Three miles of switchbacks through the pines, straight up.', zone: 'forest' },
+    { to: 'Switchback Alley', mi: 3.5, gain: 1800, intro: 'The gun goes off in Old Town Square. Three and a half miles of switchbacks through the pines, straight up.', zone: 'forest' },
     { to: 'Gnarly Pines Aid', mi: 2.5, gain: 1300, intro: 'The trail narrows into twisted old pines. The first aid station is up ahead.', zone: 'forest', aid: 'full' },
-    { to: 'Rattlesnake Ridge', mi: 2.0, gain: 1000, intro: 'Out of the trees onto a rocky ridge. No water out here.', zone: 'ridge' },
-    { to: 'Treeline Hut', mi: 2.0, gain: 1200, intro: 'Steep forest climb to Treeline Hut, the first cutoff.', zone: 'forest', aid: 'full', cutoff: 205 },
+    { to: 'Rattlesnake Ridge', mi: 2.5, gain: 1000, intro: 'Out of the trees onto a rocky ridge. No water out here.', zone: 'ridge' },
+    { to: 'Treeline Hut', mi: 2.0, gain: 1200, intro: 'Steep forest climb to Treeline Hut, the first cutoff.', zone: 'forest', aid: 'full', cutoff: 225 },
     { to: 'The Staircase', mi: 1.5, gain: 1300, intro: 'Above treeline. Thin air, giant rock steps, nowhere to hide from the weather.', zone: 'alpine' },
-    { to: 'Crooked Peak Summit', mi: 1.0, gain: 900, intro: 'The last mile to the top. The summit cutoff is waiting.', zone: 'alpine', aid: 'summit', cutoff: 270 },
+    { to: 'Crooked Peak Summit', mi: 1.0, gain: 900, intro: 'The last mile to the top. The summit cutoff is waiting.', zone: 'alpine', aid: 'summit', cutoff: 290 },
     { to: 'Treeline Hut', mi: 3.0, gain: -2200, intro: "Halfway! Now it's all downhill, starting with exposed rock and loose scree.", zone: 'alpine', aid: 'full' },
     { to: 'Gnarly Pines Aid', mi: 3.0, gain: -2000, intro: 'Back into the trees. The trail is fast and your quads know it.', zone: 'forest', aid: 'full' },
-    { to: 'Switchback Alley', mi: 3.0, gain: -1800, intro: 'Switchbacks all the way down. No aid until the finish.', zone: 'forest' },
-    { to: 'the Finish', mi: 3.0, gain: -1500, intro: 'The last three miles. You can hear the finish line announcer.', zone: 'town', aid: 'finish', cutoff: 420 },
+    { to: 'Switchback Alley', mi: 3.6, gain: -1800, intro: 'Switchbacks all the way down. No aid until the finish.', zone: 'forest' },
+    { to: 'the Finish', mi: 3.6, gain: -1500, intro: 'The last 3.6 miles. You can hear the finish line announcer.', zone: 'town', aid: 'finish', cutoff: 445 },
   ];
 
   SF.PACES = {

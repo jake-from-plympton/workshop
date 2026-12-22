@@ -16,6 +16,54 @@
   if (course === daily) courseKind = 'daily';
   let challenge = SF.parseChallenge(params);
 
+  // ---------- group races (shared leaderboard in Supabase) ----------
+  // The publishable key is safe in a public page: the database only lets it call
+  // cp_create_challenge, cp_post_entry and cp_get_board, which check their inputs.
+  const SB = { url: 'https://uvvszkfotfieaejosrde.supabase.co', key: 'sb_publishable_EFZcHtd1SmANdgmjLy5HSQ_8nOrAZNE' };
+  async function rpc(fn, body) {
+    const res = await fetch(SB.url + '/rest/v1/rpc/' + fn, {
+      method: 'POST', headers: { apikey: SB.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    const text = await res.text();
+    let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) { /* not json */ }
+    if (!res.ok) throw new Error((data && data.message) || ('HTTP ' + res.status));
+    return data;
+  }
+  const groupCode = (params.get('c') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
+  let group = null; // { code, course, host, entries }
+  let groupFailed = false;
+  if (groupCode) challenge = null;
+  function groupUrl(code) { return location.origin + location.pathname + '?c=' + code; }
+  function entryTime(e) { return e.dnf ? null : e.finish_sec / 60; }
+  function groupRival(myName) {
+    if (!group) return null;
+    const me = (myName || '').trim().toLowerCase();
+    const e = group.entries.find(x => x.name.trim().toLowerCase() !== me);
+    if (!e) return null;
+    return { name: e.name, splits: e.splits.map(v => v / 60), dnf: e.dnf };
+  }
+  function renderBoard(el, entries, myName, max) {
+    el.innerHTML = '';
+    const me = (myName || '').trim().toLowerCase();
+    entries.slice(0, max).forEach(e => {
+      const li = document.createElement('li');
+      if (e.dnf) li.classList.add('out');
+      if (e.name.trim().toLowerCase() === me) li.classList.add('me');
+      li.innerHTML = '<b></b><span></span>';
+      li.querySelector('b').textContent = e.name;
+      li.querySelector('span').textContent = e.dnf ? 'Pulled at ' + SF.LEGS[e.splits.length - 1].to.replace('the Finish', 'the finish') : SF.fmtRace(entryTime(e));
+      el.appendChild(li);
+    });
+    if (entries.length > max) { const li = document.createElement('li'); li.className = 'more'; li.textContent = '+ ' + (entries.length - max) + ' more'; el.appendChild(li); }
+  }
+  async function loadGroup(code) {
+    const b = await rpc('cp_get_board', { p_code: code });
+    if (!b) throw new Error('not found');
+    group = { code: b.code, course: b.course, host: b.host, entries: b.entries || [] };
+    course = group.course; courseKind = 'group';
+    return group;
+  }
+
   const setup = {
     pack: store.get('pack', 'vest'),
     jacket: store.get('jacket', 'yes'),
@@ -31,9 +79,24 @@
   function shareUrl(s) { return location.origin + location.pathname + '?' + SF.challengeQuery(s); }
 
   function refreshTitle() {
-    $('courseLabel').textContent = (courseKind === 'daily' ? "Today's course #" : 'Course #') + course;
+    $('courseLabel').textContent = (courseKind === 'daily' ? "Today's course #" : courseKind === 'group' ? 'Group race · Course #' : 'Course #') + course;
+    $('newCourseBtn').hidden = !!group || (!!groupCode && !groupFailed);
+    const gb = $('groupBox');
+    if (group) {
+      gb.hidden = false;
+      const n = group.entries.length;
+      $('groupKicker').textContent = 'Group race · ' + n + (n === 1 ? ' runner' : ' runners') + ' so far';
+      const lead = groupRival($('nameInput').value);
+      $('groupText').textContent = group.host + ' started this race. ' + (lead ? 'Your rival is ' + lead.name + '\u2019s run, the best on the board.' : 'Nobody has finished yet, so you set the time to beat.');
+      renderBoard($('groupBoard'), group.entries, $('nameInput').value, 8);
+    } else if (groupCode && !groupFailed) {
+      gb.hidden = false; $('groupKicker').textContent = 'Group race'; $('groupText').textContent = 'Loading the leaderboard\u2026'; $('groupBoard').innerHTML = '';
+    } else gb.hidden = true;
     const cb = $('challengeBox'), ri = $('rivalInput');
-    if (challenge) {
+    const gr = group && groupRival($('nameInput').value);
+    if (gr) { ri.value = gr.name; ri.disabled = true; cb.hidden = true; }
+    else if (group) { cb.hidden = true; if (ri.disabled) { ri.disabled = false; ri.value = store.get('rival', ''); } }
+    else if (challenge) {
       const last = challenge.splits[challenge.splits.length - 1];
       cb.hidden = false;
       $('challengeText').textContent = challenge.dnf
@@ -75,8 +138,10 @@
 
   function startRace() {
     const name = $('nameInput').value.trim(), rival = $('rivalInput').value.trim();
-    store.set('name', name); if (!challenge) store.set('rival', rival);
-    state = SF.newRace({ seed: course, name: name || 'You', rival: rival || 'Jared', pack: setup.pack, jacket: setup.jacket === 'yes', ghost: challenge });
+    if (groupCode && !group && !groupFailed) { $('groupText').textContent = 'Still loading the leaderboard. Try again in a second.'; return; }
+    const ghost = group ? groupRival(name) : challenge;
+    store.set('name', name); if (!ghost) store.set('rival', rival);
+    state = SF.newRace({ seed: course, name: name || (group ? 'Runner' : 'You'), rival: rival || 'Jared', pack: setup.pack, jacket: setup.jacket === 'yes', ghost });
     $('youKey').textContent = state.name; $('rivalKey').textContent = state.rivalName;
     drawProfileBase();
     view = viewOf(state);
@@ -335,12 +400,69 @@
       d.querySelector('span').textContent = icon; d.querySelector('b').textContent = name; d.querySelector('small').textContent = why;
       bx.appendChild(d);
     });
-    $('shareText').textContent = SF.shareText(state, shareUrl(state));
+    if (group) {
+      $('shareLabel').textContent = 'Invite more racers';
+      $('shareHelp').textContent = 'Anyone who opens this link joins the same race and leaderboard.';
+      $('shareText').textContent = SF.shareText(state, groupUrl(group.code)).replace('Race my run on the same course:', 'Join our race:');
+      postGroupResult(state);
+    } else {
+      $('resBoardBox').hidden = true;
+      $('shareLabel').textContent = 'Challenge a friend';
+      $('shareHelp').textContent = 'Send this. Whoever opens the link races your exact run on this course.';
+      $('shareText').textContent = SF.shareText(state, shareUrl(state));
+    }
     $('copyNote').textContent = '';
     $('shareBtn').hidden = !navigator.share;
     $('copyBtn').style.gridColumn = navigator.share ? '' : '1 / -1';
     show('resultScreen');
   }
+
+  async function postGroupResult(s) {
+    const box = $('resBoardBox'); box.hidden = false;
+    $('resBoardTitle').textContent = 'Leaderboard · saving your time\u2026';
+    renderBoard($('resBoard'), group.entries, s.name, 10);
+    try {
+      if (!s._posted) {
+        s._posted = true;
+        await rpc('cp_post_entry', { p_code: group.code, p_name: s.name, p_splits: s.splits.map(m => Math.round(m * 60)), p_dnf: !!s.dnf });
+      }
+      await loadGroup(group.code);
+      $('resBoardTitle').textContent = 'Leaderboard · ' + group.entries.length + (group.entries.length === 1 ? ' runner' : ' runners');
+      renderBoard($('resBoard'), group.entries, s.name, 10);
+    } catch (e) {
+      $('resBoardTitle').textContent = 'Leaderboard · couldn\u2019t save your time just now';
+    }
+  }
+
+  // invite: make a group race for this course
+  $('inviteBtn').addEventListener('click', async () => {
+    const name = $('nameInput').value.trim();
+    if (!name) { $('nameInput').focus(); $('nameInput').placeholder = 'Add your name first'; return; }
+    store.set('name', name);
+    const btn = $('inviteBtn'); btn.disabled = true;
+    try {
+      if (!group) {
+        const code = await rpc('cp_create_challenge', { p_course: course, p_host: name });
+        group = { code, course, host: name, entries: [] }; courseKind = 'group';
+        history.replaceState(null, '', '?c=' + code);
+        refreshTitle();
+      }
+      $('inviteLink').value = groupUrl(group.code);
+      $('inviteBox').hidden = false; $('inviteShareBtn').hidden = !navigator.share;
+      $('inviteCopyBtn').style.gridColumn = navigator.share ? '' : '1 / -1';
+      $('inviteNote').textContent = '';
+    } catch (e) {
+      $('inviteNote').textContent = 'Couldn\u2019t make the race just now. Try again in a moment.'; $('inviteBox').hidden = false;
+    }
+    btn.disabled = false;
+  });
+  const inviteText = () => 'Race me up Crooked Peak. Everyone who opens this joins the same leaderboard: ' + $('inviteLink').value;
+  $('inviteCopyBtn').addEventListener('click', () => {
+    copyText(inviteText()).then(() => { $('inviteNote').textContent = 'Copied. Send it to as many people as you want.'; },
+      () => { $('inviteNote').textContent = 'Couldn\u2019t copy. Press and hold the link above instead.'; });
+  });
+  $('inviteShareBtn').addEventListener('click', () => { navigator.share({ text: inviteText() }).catch(() => {}); });
+  $('nameInput').addEventListener('input', () => { if (group) refreshTitle(); });
 
   function copyText(t) {
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
@@ -360,12 +482,20 @@
   });
 
   refreshTitle();
+  if (groupCode) {
+    loadGroup(groupCode).then(refreshTitle).catch(() => {
+      groupFailed = true;
+      $('groupKicker').textContent = 'Group race'; $('groupText').textContent = 'Couldn\u2019t find that group race. You can still race today\u2019s course.';
+      course = daily; courseKind = 'daily';
+      $('newCourseBtn').hidden = false; $('courseLabel').textContent = "Today's course #" + course;
+    });
+  }
 
   // Testing aid: add #demo to the address to watch a bot play a whole race fast.
   if (location.hash === '#demo') {
-    let n = 0;
-    startRace();
+    let n = 0, started = false;
     const timer = setInterval(() => {
+      if (!started) { if (groupCode && !group && !groupFailed) return; started = true; startRace(); return; }
       if (!$('raceScreen').classList.contains('active')) { clearInterval(timer); return; }
       if (busy) return;
       const btns = document.querySelectorAll('#choices button');

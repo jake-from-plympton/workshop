@@ -79,9 +79,9 @@
     const r = rng(hash32('course', seed));
     const course = {
       seed,
-      stormStart: 215 + r() * 90,        // race minutes when storms hit the alpine zone
+      stormStart: 233 + r() * 90,        // race minutes when storms hit the alpine zone
       alpineWind: r() < 0.5,
-      rivalTarget: 350 + r() * 42,       // rival's finish time in minutes
+      rivalTarget: 372 + r() * 42,       // rival's finish time in minutes
       events: [],
       fieldSeed: hash32('field', seed),
     };
@@ -136,7 +136,7 @@
     }
     if (clock >= c.stormStart + 25) return 'rain';
     if (clock < 105) return 'cool';
-    if (clock >= 235) return 'hot';
+    if (clock >= 250) return 'hot';
     return 'clear';
   };
 
@@ -349,7 +349,7 @@
     const leg = SF.LEGS[state.leg];
     state.splits.push(state.clock);
     if (leg.cutoff && state.clock > leg.cutoff) {
-      state.done = true; state.dnf = { at: leg.to, by: state.clock - leg.cutoff, leg: state.leg };
+      state.done = true; state.dnf = { at: leg.to.replace('the Finish', 'the finish'), by: state.clock - leg.cutoff, leg: state.leg };
       state.phase = 'done'; return;
     }
     if (leg.aid === 'finish') { state.done = true; state.phase = 'done'; return; }
@@ -417,7 +417,7 @@
     const r = rng(seed), out = [];
     for (let i = 0; i < 280; i++) {
       const z = Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(2 * Math.PI * r());
-      out.push(392 + z * 48);
+      out.push(414 + z * 50);
     }
     return out;
   }
@@ -425,19 +425,19 @@
   SF.results = function (state) {
     const finished = state.done && !state.dnf;
     const field = fieldTimes(state.course.fieldSeed);
-    const finishers = field.filter(t => t <= 420);
+    const finishers = field.filter(t => t <= 445);
     const rivalFinish = state.ghost && state.ghost.dnf ? Infinity : SF.rivalEnd(state, SF.LEGS.length - 1);
     const res = {
       finished, dnf: state.dnf, time: state.clock, seed: state.seed,
-      cutoffBuffer: 420 - state.clock, rivalFinish, rivalGap: rivalFinish - state.clock, rivalOut: SF.rivalOut(state),
+      cutoffBuffer: 445 - state.clock, rivalFinish, rivalGap: rivalFinish - state.clock, rivalOut: SF.rivalOut(state),
       place: finished ? 1 + finishers.filter(t => t < state.clock).length : null,
       finishers: finishers.length + (finished ? 1 : 0), stats: state.stats, badges: [],
       stormHit: state.dryLegs, karma: state.karma,
     };
     const st = state.stats, B = res.badges;
     if (finished) {
-      if (state.clock < 330) B.push(['🐐', 'Mountain Goat', 'Under 5:30']);
-      else if (state.clock > 405) B.push(['🧹', 'Sweeper\u2019s Best Friend', 'Within 15 min of the cutoff']);
+      if (state.clock < 350) B.push(['🐐', 'Mountain Goat', 'Under 5:50']);
+      else if (state.clock > 430) B.push(['🧹', 'Sweeper\u2019s Best Friend', 'Within 15 min of the cutoff']);
     }
     if (!st.dry) B.push(['🐪', 'Camel', 'Never ran out of water']);
     if (st.cuts >= 2) B.push(['✂️', 'Course Cutter', 'Took shortcuts']);

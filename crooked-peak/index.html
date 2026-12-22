@@ -6,9 +6,9 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#1b2240">
   <title>Crooked Peak</title>
-  <meta name="description" content="A 24-mile mountain race. Water, weather, shortcuts and one very strict cutoff.">
+  <meta name="description" content="A mountain marathon. Water, weather, shortcuts and one very strict cutoff.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛰️</text></svg>">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <div class="app">
@@ -29,7 +29,7 @@
           <path class="trail" d="M30 150 C 80 132, 70 118, 110 112 S 150 84, 140 70 S 165 40, 170 24" fill="none" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round"/>
           <circle class="hero-dot" cx="170" cy="24" r="5" fill="#ff7a3d" stroke="#fff" stroke-width="2"/>
         </svg>
-        <p class="kicker">24 miles · 7,500 feet up · 3 cutoffs</p>
+        <p class="kicker">A marathon · 7,500 feet up · 3 cutoffs</p>
         <h1>Crooked Peak</h1>
         <p class="subtitle">Up the mountain, back down, before the sweeper gets you.</p>
       </div>
@@ -37,6 +37,12 @@
       <div class="challenge" id="challengeBox" hidden>
         <p class="kicker">You've been challenged</p>
         <p id="challengeText"></p>
+      </div>
+
+      <div class="challenge group" id="groupBox" hidden>
+        <p class="kicker" id="groupKicker">Group race</p>
+        <p id="groupText"></p>
+        <ol class="board" id="groupBoard"></ol>
       </div>
 
       <div class="course-pill">
@@ -64,6 +70,16 @@
         </div>
 
         <button id="startBtn" class="btn primary big" type="button">Start the race</button>
+        <button id="inviteBtn" class="btn invite" type="button">👥 Invite friends to race this course</button>
+        <div class="invite-box" id="inviteBox" hidden>
+          <p>Send this link to as many people as you want. Everyone who races it lands on the same leaderboard.</p>
+          <input id="inviteLink" readonly>
+          <div class="btn-row">
+            <button id="inviteShareBtn" class="btn primary" type="button">Share link</button>
+            <button id="inviteCopyBtn" class="btn" type="button">Copy link</button>
+          </div>
+          <p id="inviteNote" class="copy-note" aria-live="polite"></p>
+        </div>
       </div>
 
       <ul class="howto">
@@ -115,10 +131,14 @@
         <p id="resSub" class="res-sub"></p>
       </div>
       <div class="res-grid" id="resGrid"></div>
+      <div class="panel" id="resBoardBox" hidden>
+        <p class="label" id="resBoardTitle">Leaderboard</p>
+        <ol class="board" id="resBoard"></ol>
+      </div>
       <div class="badges" id="badges"></div>
       <div class="panel share">
-        <p class="label">Challenge a friend</p>
-        <p class="share-help">Send this. Whoever opens the link races your exact run on this course.</p>
+        <p class="label" id="shareLabel">Challenge a friend</p>
+        <p class="share-help" id="shareHelp">Send this. Whoever opens the link races your exact run on this course.</p>
         <pre id="shareText"></pre>
         <div class="btn-row">
           <button id="shareBtn" class="btn primary" type="button">Share</button>
@@ -134,8 +154,8 @@
     </section>
 
   </div>
-  <script src="content.js?v=7"></script>
-  <script src="engine.js?v=7"></script>
-  <script src="ui.js?v=7"></script>
+  <script src="content.js?v=8"></script>
+  <script src="engine.js?v=8"></script>
+  <script src="ui.js?v=8"></script>
 </body>
 </html>
