@@ -8,7 +8,7 @@
   <title>Crooked Peak</title>
   <meta name="description" content="A mountain marathon. Water, weather, shortcuts and one very strict cutoff.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛰️</text></svg>">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
   <div class="app">
@@ -52,10 +52,10 @@
       <p id="bestLine" class="best-line" hidden></p>
 
       <div class="panel">
-        <div class="field-row">
+        <div class="field-row one">
           <label>Your name<input id="nameInput" maxlength="20" autocomplete="off" placeholder="You"></label>
-          <label>Your rival<input id="rivalInput" maxlength="20" autocomplete="off" placeholder="Jared"></label>
         </div>
+        <p class="rival-line" id="rivalLine"></p>
 
         <p class="label">Water</p>
         <div class="seg" data-group="pack">
@@ -104,7 +104,7 @@
           <svg id="profile" class="profile" viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true"></svg>
         </div>
         <div class="legstrip" id="legStrip" aria-hidden="true"></div>
-        <div class="profile-key"><span><i class="k-you"></i><b id="youKey">You</b></span><span><i class="k-rival"></i><b id="rivalKey">Jared</b></span><span>💧 aid</span><span id="cutoffKey" class="cutoff-key"></span></div>
+        <div class="profile-key"><span><i class="k-you"></i><b id="youKey">You</b></span><span id="rivalKeyWrap"><i class="k-rival"></i><b id="rivalKey"></b></span><span>💧 aid</span><span id="cutoffKey" class="cutoff-key"></span></div>
       </header>
 
       <article class="card" id="card" aria-live="polite">
@@ -150,8 +150,8 @@
     </section>
 
   </div>
-  <script src="content.js?v=12"></script>
-  <script src="engine.js?v=12"></script>
-  <script src="ui.js?v=12"></script>
+  <script src="content.js?v=13"></script>
+  <script src="engine.js?v=13"></script>
+  <script src="ui.js?v=13"></script>
 </body>
 </html>

@@ -119,7 +119,7 @@
       ghost: g ? { name: (g.name || 'Friend').trim().slice(0, 20) || 'Friend', splits: g.splits.slice(0, SF.LEGS.length), dnf: !!g.dnf } : null,
       seed, course: SF.buildCourse(seed),
       name: (opts.name || 'You').trim().slice(0, 20) || 'You',
-      rivalName: g ? ((g.name || 'Friend').trim().slice(0, 20) || 'Friend') : ((opts.rival || 'Jared').trim().slice(0, 20) || 'Jared'),
+      rivalName: g ? ((g.name || 'Friend').trim().slice(0, 20) || 'Friend') : '',
       gear, cap, water: cap, legs: 100, karma: 0, clock: 0,
       leg: 0, phase: 'pace', step: 0, queue: [], pace: null, weatherKey: null,
       legStart: 0, flags: {}, stats: {}, rivalAdj: 0, rivalMet: false,
@@ -204,11 +204,6 @@
     const i = state.leg, leg = SF.LEGS[i];
     const q = [];
     if (leg.zone === 'alpine' && state.weatherKey === 'storm') q.push({ kind: 'lightning' });
-    if (i === 2 && !state.ghost) {
-      const gap = rivalGapAt(state, true);
-      if (Math.abs(gap) <= 15) q.push({ kind: 'rivalMeet', gap });
-    }
-    if (i === 8 && !state.ghost) q.push({ kind: 'showdown' });
     const pre = state.course.events[i];
     for (const id of pre) { if (q.length >= 2) break; q.push({ kind: 'event', id }); }
     return q;
@@ -237,8 +232,6 @@
     const item = state.queue[0];
     if (!item) return null;
     if (item.kind === 'lightning') return SF.LIGHTNING;
-    if (item.kind === 'rivalMeet') return SF.RIVAL_MEET;
-    if (item.kind === 'showdown') return Math.abs(rivalGapAt(state, true)) <= 8 ? SF.RIVAL_SHOWDOWN.close : SF.RIVAL_SHOWDOWN.far;
     return SF.EVENTS.find(e => e.id === item.id);
   }
 
@@ -301,7 +294,7 @@
       const gap = rivalGapAt(state, false);
       const lines = [];
       lines.push('Leg time ' + SF.fmtRace(split).replace(/^0:/, '') + '. Race clock ' + SF.fmtRace(state.clock) + ' (' + SF.fmtClock(state.clock) + ').');
-      lines.push(rivalLine(state, gap));
+      if (state.ghost) lines.push(rivalLine(state, gap));
       if (leg.cutoff) lines.push('You made the cutoff with ' + Math.round(leg.cutoff - state.clock) + ' min to spare.');
       const r = rng(hash32('flavor', state.seed, state.leg));
       let choices;
@@ -374,14 +367,7 @@
     }
 
     if (state.phase === 'event') {
-      const item = state.queue[0];
       const def = currentEventDef(state);
-      state._gap = rivalGapAt(state, true);
-      if (item.kind === 'rivalMeet') {
-        state._rivalAhead = item.gap > 0;
-        state.rivalAdj += item.gap; // they're together now
-        state.rivalMet = true;
-      }
       const r = rng(hash32('roll', state.seed, state.leg, state.step, idx));
       const delta = { time: 0, legs: 0, water: 0 };
       const api = makeApi(state, r, delta);
@@ -426,10 +412,10 @@
     const finished = state.done && !state.dnf;
     const field = fieldTimes(state.course.fieldSeed);
     const finishers = field.filter(t => t <= 445);
-    const rivalFinish = state.ghost && state.ghost.dnf ? Infinity : SF.rivalEnd(state, SF.LEGS.length - 1);
+    const rivalFinish = !state.ghost ? null : state.ghost.dnf ? Infinity : SF.rivalEnd(state, SF.LEGS.length - 1);
     const res = {
       finished, dnf: state.dnf, time: state.clock, seed: state.seed,
-      cutoffBuffer: 445 - state.clock, rivalFinish, rivalGap: rivalFinish - state.clock, rivalOut: SF.rivalOut(state),
+      cutoffBuffer: 445 - state.clock, rivalFinish, rivalGap: state.ghost ? rivalFinish - state.clock : null, rivalOut: SF.rivalOut(state),
       place: finished ? 1 + finishers.filter(t => t < state.clock).length : null,
       finishers: finishers.length + (finished ? 1 : 0), stats: state.stats, badges: [],
       stormHit: state.dryLegs, karma: state.karma,
@@ -480,7 +466,7 @@
       lines.push('🚩 ' + state.name + ' got pulled at ' + res.dnf.at + ', missed the cutoff by ' + Math.max(1, Math.round(res.dnf.by)) + ' min');
     }
     const who = state.ghost ? state.rivalName + '\u2019s run' : state.rivalName;
-    if (res.finished) {
+    if (res.finished && state.ghost) {
       if (res.rivalOut) lines.push('🏆 ' + state.rivalName + ' got pulled at ' + res.rivalOut + '. I finished.');
       else lines.push(res.rivalGap > 0 ? '🏆 Beat ' + who + ' by ' + SF.fmtGap(res.rivalGap) : '😤 ' + who + ' beat me by ' + SF.fmtGap(-res.rivalGap));
     }

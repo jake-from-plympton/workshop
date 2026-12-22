@@ -87,25 +87,23 @@
       const n = group.entries.length;
       $('groupKicker').textContent = 'Group race · ' + n + (n === 1 ? ' runner' : ' runners') + ' so far';
       const lead = groupRival($('nameInput').value);
-      $('groupText').textContent = group.host + ' started this race. ' + (lead ? 'Your rival is ' + lead.name + '\u2019s run, the best on the board.' : n ? 'Your run is the only one on the board so far.' : 'Nobody has raced yet, so you set the time to beat.');
+      $('groupText').textContent = group.host + ' started this race. ' + (lead ? 'You\u2019ll race ' + lead.name + '\u2019s run, the best on the board.' : n ? 'Your run is the only one on the board so far.' : 'Nobody has raced yet, so you set the time to beat.');
       renderBoard($('groupBoard'), group.entries, $('nameInput').value, 8);
     } else if (groupCode && !groupFailed) {
       gb.hidden = false; $('groupKicker').textContent = 'Group race'; $('groupText').textContent = 'Loading the leaderboard\u2026'; $('groupBoard').innerHTML = '';
     } else gb.hidden = true;
-    const cb = $('challengeBox'), ri = $('rivalInput');
-    const gr = group && groupRival($('nameInput').value);
-    if (gr) { ri.value = gr.name; ri.disabled = true; cb.hidden = true; }
-    else if (group) { cb.hidden = true; if (ri.disabled) { ri.disabled = false; ri.value = store.get('rival', ''); } }
+    const cb = $('challengeBox'), rl = $('rivalLine');
+    if (group || (groupCode && !groupFailed)) { cb.hidden = true; rl.textContent = ''; }
     else if (challenge) {
       const last = challenge.splits[challenge.splits.length - 1];
       cb.hidden = false;
       $('challengeText').textContent = challenge.dnf
         ? challenge.name + ' got pulled at ' + SF.LEGS[challenge.splits.length - 1].to + ' on this course. Can you finish? You\u2019ll race their exact run.'
         : challenge.name + ' finished this course in ' + SF.fmtRace(last) + '. You\u2019ll race their exact run, leg by leg.';
-      ri.value = challenge.name; ri.disabled = true;
+      rl.textContent = '';
     } else {
       cb.hidden = true;
-      if (ri.disabled) { ri.disabled = false; ri.value = store.get('rival', ''); }
+      rl.textContent = 'Solo run, just you and the clock. Copy an invite link to race friends on this course.';
     }
     const best = parseFloat(store.get('best.' + course, ''));
     const bl = $('bestLine');
@@ -124,7 +122,6 @@
   });
 
   $('nameInput').value = store.get('name', '');
-  $('rivalInput').value = store.get('rival', '');
 
   $('newCourseBtn').addEventListener('click', () => {
     course = 1000 + Math.floor(Math.random() * 99000); courseKind = 'random'; challenge = null;
@@ -137,12 +134,13 @@
   $('menuBtn').addEventListener('click', () => { refreshTitle(); show('titleScreen'); });
 
   function startRace() {
-    const name = $('nameInput').value.trim(), rival = $('rivalInput').value.trim();
+    const name = $('nameInput').value.trim();
     if (groupCode && !group && !groupFailed) { $('groupText').textContent = 'Still loading the leaderboard. Try again in a second.'; return; }
     const ghost = group ? groupRival(name) : challenge;
-    store.set('name', name); if (!ghost) store.set('rival', rival);
-    state = SF.newRace({ seed: course, name: name || (group ? 'Runner' : 'You'), rival: rival || 'Jared', pack: setup.pack, jacket: setup.jacket === 'yes', ghost });
-    $('youKey').textContent = state.name; $('rivalKey').textContent = state.rivalName;
+    store.set('name', name);
+    state = SF.newRace({ seed: course, name: name || (group ? 'Runner' : 'You'), pack: setup.pack, jacket: setup.jacket === 'yes', ghost });
+    $('youKey').textContent = state.name; $('rivalKey').textContent = state.ghost ? state.rivalName : '';
+    $('rivalKeyWrap').hidden = !state.ghost;
     drawProfileBase();
     view = viewOf(state);
     paintHud(view);
@@ -235,7 +233,8 @@
     lf.classList.toggle('low', v.legs < 30);
     const yd = $('youDot'), rd = $('rivalDot');
     if (yd) { yd.style.left = (X(v.mi) / W * 100) + '%'; yd.style.top = (Y(altAtMi(v.mi)) / H * 100) + '%'; }
-    if (rd) { rd.style.left = (X(v.rmi) / W * 100) + '%'; rd.style.top = (Y(altAtMi(v.rmi)) / H * 100) + '%'; }
+    if (rd) rd.hidden = !state.ghost;
+    if (rd && state.ghost) { rd.style.left = (X(v.rmi) / W * 100) + '%'; rd.style.top = (Y(altAtMi(v.rmi)) / H * 100) + '%'; }
     const arrived = state.phase === 'arrive' || state.done;
     document.querySelectorAll('#legStrip .seg-leg').forEach((seg, i) => {
       const done = i < state.leg || (arrived && i === state.leg);
@@ -366,8 +365,9 @@
     if (res.finished) {
       $('resKicker').textContent = 'Finished · Course #' + state.seed;
       $('resTime').textContent = SF.fmtRace(res.time);
-      const who = state.ghost ? state.rivalName + '\u2019s run' : state.rivalName;
-      $('resSub').textContent = res.rivalOut ? state.rivalName + ' got pulled at ' + res.rivalOut + ' and you finished. Frame it.'
+      const who = state.rivalName + '\u2019s run';
+      $('resSub').textContent = !state.ghost ? (group ? 'Your time is on the leaderboard.' : 'Copy an invite link to see who can beat it.')
+        : res.rivalOut ? state.rivalName + ' got pulled at ' + res.rivalOut + ' and you finished. Frame it.'
         : res.rivalGap > 0 ? 'You beat ' + who + ' by ' + SF.fmtGap(res.rivalGap) + '. Frame it.'
         : who + ' beat you by ' + SF.fmtGap(-res.rivalGap) + '. Rematch?';
       const prev = parseFloat(store.get('best.' + state.seed, ''));
@@ -384,7 +384,7 @@
     const stats = res.finished ? [
       ['Place', res.place + ' of ' + res.finishers],
       ['Cutoff', 'beat by ' + Math.round(res.cutoffBuffer) + ' min'],
-      [state.rivalName, isFinite(res.rivalFinish) ? SF.fmtRace(res.rivalFinish) : 'Pulled'],
+      state.ghost ? [state.rivalName, isFinite(res.rivalFinish) ? SF.fmtRace(res.rivalFinish) : 'Pulled'] : ['Shortcuts', String(res.stats.cuts || 0)],
       ['Ran dry', (res.stats.dry || 0) + (res.stats.dry === 1 ? ' time' : ' times')],
     ] : [
       ['Made it to', res.dnf.at],

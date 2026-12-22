@@ -7,7 +7,6 @@
      a.karma(d)    hidden luck score
      a.flag(k,v)   set a flag, a.has(k) to read it
      a.stat(k)     count something for the results screen
-     a.rival(m)    add minutes to your rival's clock
      a.luck(p)     true with chance p (nudged by karma)
      a.name, a.rivalName, a.weather, a.gear
 */
@@ -74,12 +73,12 @@
   SF.EVENTS = [
     {
       id: 'shortcut', tags: ['climb'],
-      text: 'A faint path cuts straight up past three switchbacks. Two runners ahead just took it. A course marshal is... somewhere.',
+      text: 'A faint path cuts straight up past three switchbacks. Two runners ahead just took it. Nobody else seems to be looking.',
       choices: [
         { label: 'Take the shortcut', hint: 'Save ~6 min · risky', go: a => {
           a.stat('cuts'); a.karma(-1);
           if (a.luck(0.5)) { a.time(-6); return 'You pop out ahead of four people. Nobody saw. Probably.'; }
-          if (a.r() < 0.6) { a.time(5); return 'A marshal with a clipboard was waiting at the top. You walk back down and do it properly. Plus a lecture.'; }
+          if (a.r() < 0.6) { a.time(5); return 'Halfway up, someone on the switchback below yells "Seriously?!" and three more runners join in. Thoroughly shamed, you climb back down and do it the right way.'; }
           a.time(7); return 'The path ends at a cliff and a very confused chipmunk. You backtrack.';
         } },
         { label: 'Stay on the switchbacks', hint: 'Honest', go: a => { a.karma(1); return 'You take every switchback like a saint. The trail gods notice.'; } },
@@ -305,42 +304,6 @@
   ];
 
   // ---------- Scripted moments ----------
-  SF.RIVAL_MEET = {
-    text: a => a.rivalWasAhead
-      ? `You round a corner on the ridge and there's ${a.rivalName}, hands on knees. "Oh. Hey," they say, way too casually.`
-      : `Familiar heavy breathing behind you. ${a.rivalName} pulls up alongside and says, "Fancy seeing you here."`,
-    choices: [
-      { label: 'Surge and drop them', hint: 'Costs legs · gain on rival', go: a => { a.legs(-12); a.time(-1); a.rival(3); return `You throw in a surge. ${a.rivalName} doesn't follow. Yet.`; } },
-      { label: 'Run together a while', hint: 'Legs boost', go: a => { a.legs(5); return 'You trade trash talk for a mile. Somehow it helps both of you.'; } },
-      { label: 'Let them go', hint: 'Save your legs', go: a => { a.legs(3); a.rival(-3); return `${a.rivalName} pulls away. "See you at the top!" Ugh.`; } },
-    ],
-  };
-
-  SF.RIVAL_SHOWDOWN = {
-    close: {
-      text: a => a.rivalGap > 0
-        ? `Through the trees you spot ${a.rivalName}'s shirt on the switchbacks below. About ${Math.max(1, Math.round(a.rivalGap))} min ahead of you.`
-        : `You hear ${a.rivalName} yelling your name from the switchbacks above. They're about ${Math.max(1, Math.round(-a.rivalGap))} min back and closing.`,
-      choices: [
-        { label: 'Go all in', hint: 'Big legs cost · big gain', go: a => { a.legs(-20); a.time(-3); a.rival(2); return 'You run like the finish line owes you money.'; } },
-        { label: 'Hold your pace', hint: 'Stay smart', go: () => 'Patience. Races are won by people who still have legs at mile 22.' },
-        { label: 'Yell "ON YOUR LEFT!"', hint: 'Psych them out', go: a => {
-          if (a.luck(0.5)) { a.rival(3); return `${a.rivalName} panics and trips over a root. Not your proudest moment. Still counts.`; }
-          a.karma(-1); return `${a.rivalName} just laughs. Now everyone thinks you're weird.`;
-        } },
-      ],
-    },
-    far: {
-      text: a => a.rivalGap > 0
-        ? `No sign of ${a.rivalName} ahead. Somewhere down there they're probably already eating a burrito.`
-        : `No sign of ${a.rivalName} behind you. Just you, the trail and the sound of your own breathing.`,
-      choices: [
-        { label: 'Dig deep anyway', hint: 'Costs legs · save ~2 min', go: a => { a.legs(-10); a.time(-2); return 'For pride. For glory. For the group chat.'; } },
-        { label: 'Enjoy the moment', hint: 'Legs back', go: a => { a.legs(4); return 'Birds, pines, warm light. Not bad at all.'; } },
-      ],
-    },
-  };
-
   SF.LIGHTNING = {
     text: 'Thunder cracks overhead. Your hair is starting to stand up and the rocks are buzzing. This is how mountain stories start.',
     choices: [
