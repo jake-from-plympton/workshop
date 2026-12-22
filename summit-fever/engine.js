@@ -114,10 +114,12 @@
     const seed = opts.seed | 0;
     const gear = { pack: opts.pack === 'vest' ? 'vest' : 'handheld', jacket: !!opts.jacket };
     const cap = SF.GEAR[gear.pack].cap;
+    const g = opts.ghost && opts.ghost.splits && opts.ghost.splits.length ? opts.ghost : null;
     return {
+      ghost: g ? { name: (g.name || 'Friend').trim().slice(0, 20) || 'Friend', splits: g.splits.slice(0, SF.LEGS.length), dnf: !!g.dnf } : null,
       seed, course: SF.buildCourse(seed),
       name: (opts.name || 'You').trim().slice(0, 20) || 'You',
-      rivalName: (opts.rival || 'Jared').trim().slice(0, 20) || 'Jared',
+      rivalName: g ? ((g.name || 'Friend').trim().slice(0, 20) || 'Friend') : ((opts.rival || 'Jared').trim().slice(0, 20) || 'Jared'),
       gear, cap, water: cap, legs: 100, karma: 0, clock: 0,
       leg: 0, phase: 'pace', step: 0, queue: [], pace: null, weatherKey: null,
       legStart: 0, flags: {}, stats: {}, rivalAdj: 0, rivalMet: false,
@@ -177,21 +179,36 @@
     return { min: a.t + b.t, water: w0 - c.water, legs: l0 - c.legs, dry: a.dry || b.dry };
   };
 
+  // rival's race clock at the end of leg i (Infinity if they never got there)
+  SF.rivalEnd = function (state, i) {
+    if (i < 0) return 0;
+    if (state.ghost) { const sp = state.ghost.splits; return i < sp.length ? sp[i] : Infinity; }
+    return state.course.rivalCum[i] + state.rivalAdj;
+  };
+  SF.rivalOut = function (state) { // where a ghost rival got pulled, if they did
+    return state.ghost && state.ghost.dnf ? SF.LEGS[state.ghost.splits.length - 1].to : null;
+  };
   function rivalGapAt(state, mid) {
-    const c = state.course;
-    const rivalClock = (mid ? c.rivalMid[state.leg] : c.rivalCum[state.leg]) + state.rivalAdj;
+    const end = SF.rivalEnd(state, state.leg);
+    const rivalClock = mid ? (SF.rivalEnd(state, state.leg - 1) + end) / 2 : end;
     return state.clock - rivalClock; // > 0 means rival is ahead
+  }
+  function rivalLine(state, gap) {
+    const out = SF.rivalOut(state);
+    if (out && state.leg >= state.ghost.splits.length - 1 && !isFinite(gap)) return state.rivalName + ' got pulled at ' + out + ' in their run. Just you and the clock now.';
+    if (Math.abs(gap) < 0.5) return state.rivalName + ' is right next to you.';
+    return gap > 0 ? state.rivalName + ' is ' + SF.fmtGap(gap) + ' ahead.' : state.rivalName + ' is ' + SF.fmtGap(gap) + ' behind you.';
   }
 
   function buildQueue(state) {
     const i = state.leg, leg = SF.LEGS[i];
     const q = [];
     if (leg.zone === 'alpine' && state.weatherKey === 'storm') q.push({ kind: 'lightning' });
-    if (i === 2) {
+    if (i === 2 && !state.ghost) {
       const gap = rivalGapAt(state, true);
       if (Math.abs(gap) <= 15) q.push({ kind: 'rivalMeet', gap });
     }
-    if (i === 8) q.push({ kind: 'showdown' });
+    if (i === 8 && !state.ghost) q.push({ kind: 'showdown' });
     const pre = state.course.events[i];
     for (const id of pre) { if (q.length >= 2) break; q.push({ kind: 'event', id }); }
     return q;
@@ -211,7 +228,7 @@
       flag(k, v) { state.flags[k] = v; },
       has(k) { return !!state.flags[k]; },
       stat(k) { state.stats[k] = (state.stats[k] || 0) + 1; },
-      rival(m) { state.rivalAdj += m; },
+      rival(m) { if (!state.ghost) state.rivalAdj += m; },
       luck(p) { return r() < clamp(p + state.karma * 0.03, 0.05, 0.95); },
     };
   }
@@ -248,9 +265,11 @@
       const dir = paceKind(leg);
       const lines = [leg.intro];
       const nextAid = SF.LEGS.findIndex((l, j) => j >= state.leg && l.aid && l.aid !== 'finish');
-      if (leg.aid && leg.aid !== 'finish') lines.push('Aid station at the end of this leg.');
-      else if (leg.aid !== 'finish' && nextAid > -1) lines.push('Next water: ' + SF.LEGS[nextAid].to + '.');
-      if (leg.cutoff) lines.push('Cutoff: be there by ' + SF.fmtClock(leg.cutoff) + '.');
+      const notes = [];
+      if (leg.aid && leg.aid !== 'finish') notes.push('💧 Aid station at the end of this leg: refill water, maybe eat.');
+      else if (leg.aid === 'finish') notes.push('🏁 The finish line is at the end of this leg.');
+      else if (nextAid > -1) notes.push('🚫 No aid on this leg. Next water: ' + SF.LEGS[nextAid].to + ' (end of leg ' + (nextAid + 1) + ').');
+      if (leg.cutoff) notes.push('⏰ Cutoff: reach ' + leg.to.replace('the Finish', 'the finish') + ' by ' + SF.fmtClock(leg.cutoff) + '.');
       if (wk === 'clouds') lines.push('Dark clouds are stacking up over the peak.');
       const choices = ['easy', 'steady', 'send'].map(k => {
         const p = SF.preview(state, k);
@@ -259,9 +278,9 @@
         return { label: SF.PACES[k][dir], hint, key: k };
       });
       return {
-        phase: 'pace', title: legLabel + ' · to ' + leg.to,
+        phase: 'pace', step: 'pace', aid: !!(leg.aid && leg.aid !== 'finish'), finish: leg.aid === 'finish', title: legLabel + ' · to ' + leg.to,
         meta: leg.mi.toFixed(1) + ' mi · ' + (leg.gain > 0 ? '↑' : '↓') + Math.abs(leg.gain).toLocaleString('en-US') + ' ft · ' + W.icon + ' ' + W.label,
-        text: lines.join(' '), prompt: 'Pick your pace', choices,
+        text: lines.join(' '), notes, prompt: 'Pick your pace for this leg', choices,
       };
     }
 
@@ -270,7 +289,8 @@
       const api = makeApi(state, () => 0.5, { time: 0, legs: 0, water: 0 });
       const text = typeof def.text === 'function' ? def.text(api) : def.text;
       return {
-        phase: 'event', title: legLabel + ' · on the trail', meta: SF.WEATHER[state.weatherKey].icon + ' ' + SF.WEATHER[state.weatherKey].label,
+        phase: 'event', step: 'trail', aid: !!(leg.aid && leg.aid !== 'finish'), finish: leg.aid === 'finish',
+        title: legLabel + ' · on the trail' + (state.step + state.queue.length > 1 ? ' (' + (state.step + 1) + ' of ' + (state.step + state.queue.length) + ')' : ''), meta: SF.WEATHER[state.weatherKey].icon + ' ' + SF.WEATHER[state.weatherKey].label,
         text, prompt: 'What do you do?', choices: visibleChoices(def, api).map(c => ({ label: c.label, hint: c.hint })),
         big: state.queue[0].kind !== 'event',
       };
@@ -281,8 +301,7 @@
       const gap = rivalGapAt(state, false);
       const lines = [];
       lines.push('Leg time ' + SF.fmtRace(split).replace(/^0:/, '') + '. Race clock ' + SF.fmtRace(state.clock) + ' (' + SF.fmtClock(state.clock) + ').');
-      lines.push(Math.abs(gap) < 0.5 ? state.rivalName + ' is right next to you.' :
-        gap > 0 ? state.rivalName + ' is ' + SF.fmtGap(gap) + ' ahead.' : state.rivalName + ' is ' + SF.fmtGap(gap) + ' behind you.');
+      lines.push(rivalLine(state, gap));
       if (leg.cutoff) lines.push('You made the cutoff with ' + Math.round(leg.cutoff - state.clock) + ' min to spare.');
       const r = rng(hash32('flavor', state.seed, state.leg));
       let choices;
@@ -305,7 +324,8 @@
       } else {
         choices = [{ label: 'Keep moving', hint: '' }];
       }
-      return { phase: 'arrive', title: 'You reach ' + leg.to, meta: '', text: lines.join(' '), prompt: leg.aid && leg.aid !== 'finish' ? 'Aid station' : '', choices };
+      const isAid = !!(leg.aid && leg.aid !== 'finish');
+      return { phase: 'arrive', step: 'arrive', aid: isAid, title: (isAid ? '💧 Aid station · ' : 'End of leg ' + (state.leg + 1) + ' · ') + leg.to, meta: '', text: lines.join(' '), prompt: isAid ? 'Stop or keep going?' : '', choices };
     }
     return { phase: state.phase };
   };
@@ -406,10 +426,10 @@
     const finished = state.done && !state.dnf;
     const field = fieldTimes(state.course.fieldSeed);
     const finishers = field.filter(t => t <= 420);
-    const rivalFinish = state.course.rivalCum[SF.LEGS.length - 1] + state.rivalAdj;
+    const rivalFinish = state.ghost && state.ghost.dnf ? Infinity : SF.rivalEnd(state, SF.LEGS.length - 1);
     const res = {
       finished, dnf: state.dnf, time: state.clock, seed: state.seed,
-      cutoffBuffer: 420 - state.clock, rivalFinish, rivalGap: rivalFinish - state.clock,
+      cutoffBuffer: 420 - state.clock, rivalFinish, rivalGap: rivalFinish - state.clock, rivalOut: SF.rivalOut(state),
       place: finished ? 1 + finishers.filter(t => t < state.clock).length : null,
       finishers: finishers.length + (finished ? 1 : 0), stats: state.stats, badges: [],
       stormHit: state.dryLegs, karma: state.karma,
@@ -435,6 +455,21 @@
     return res;
   };
 
+  // query string for a challenge link: course, runner name and leg splits
+  SF.challengeQuery = function (state) {
+    const sp = state.splits.map(m => Math.round(m * 60).toString(36)).join('.');
+    return 'course=' + state.seed + '&vs=' + encodeURIComponent(state.name) + '&s=' + sp + (state.dnf ? '&d=1' : '');
+  };
+  SF.parseChallenge = function (params) {
+    const s = params.get('s'), vs = params.get('vs');
+    if (!s || !vs) return null;
+    const splits = s.split('.').map(x => parseInt(x, 36) / 60).filter(x => x > 0 && isFinite(x));
+    for (let i = 1; i < splits.length; i++) if (splits[i] < splits[i - 1]) return null;
+    if (!splits.length || splits.length > SF.LEGS.length) return null;
+    const dnf = params.get('d') === '1' || splits.length < SF.LEGS.length;
+    return { name: vs.slice(0, 20), splits, dnf };
+  };
+
   SF.shareText = function (state, url) {
     const res = SF.results(state);
     const lines = ['⛰️ Summit Fever · Course #' + state.seed];
@@ -444,8 +479,10 @@
     } else {
       lines.push('🚩 ' + state.name + ' got pulled at ' + res.dnf.at + ', missed the cutoff by ' + Math.max(1, Math.round(res.dnf.by)) + ' min');
     }
+    const who = state.ghost ? state.rivalName + '\u2019s run' : state.rivalName;
     if (res.finished) {
-      lines.push(res.rivalGap > 0 ? '🏆 Beat ' + state.rivalName + ' by ' + SF.fmtGap(res.rivalGap) : '😤 ' + state.rivalName + ' beat me by ' + SF.fmtGap(-res.rivalGap));
+      if (res.rivalOut) lines.push('🏆 ' + state.rivalName + ' got pulled at ' + res.rivalOut + '. I finished.');
+      else lines.push(res.rivalGap > 0 ? '🏆 Beat ' + who + ' by ' + SF.fmtGap(res.rivalGap) : '😤 ' + who + ' beat me by ' + SF.fmtGap(-res.rivalGap));
     }
     const bits = [];
     bits.push('💧 ran dry ' + (res.stats.dry || 0) + '×');
@@ -453,7 +490,7 @@
     if (res.stats.stormrun || res.stats.hunkered || res.stats.jacketwin) bits.push('⛈️ caught in the storm');
     if (res.stats.goat) bits.push('🐐 made a friend');
     lines.push(bits.join(' · '));
-    lines.push('Race the same course: ' + url);
+    lines.push('Race my run on the same course: ' + url);
     return lines.join('\n');
   };
 })(typeof window !== 'undefined' ? window : globalThis);

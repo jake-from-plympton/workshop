@@ -14,6 +14,7 @@
   let courseKind = 'shared';
   if (!(course > 0)) { course = daily; courseKind = 'daily'; }
   if (course === daily) courseKind = 'daily';
+  let challenge = SF.parseChallenge(params);
 
   const setup = {
     pack: store.get('pack', 'vest'),
@@ -27,10 +28,22 @@
     window.scrollTo(0, 0);
   }
 
-  function shareUrl(seed) { return location.origin + location.pathname + '?course=' + seed; }
+  function shareUrl(s) { return location.origin + location.pathname + '?' + SF.challengeQuery(s); }
 
   function refreshTitle() {
     $('courseLabel').textContent = (courseKind === 'daily' ? "Today's course #" : 'Course #') + course;
+    const cb = $('challengeBox'), ri = $('rivalInput');
+    if (challenge) {
+      const last = challenge.splits[challenge.splits.length - 1];
+      cb.hidden = false;
+      $('challengeText').textContent = challenge.dnf
+        ? challenge.name + ' got pulled at ' + SF.LEGS[challenge.splits.length - 1].to + ' on this course. Can you finish? You\u2019ll race their exact run.'
+        : challenge.name + ' finished this course in ' + SF.fmtRace(last) + '. You\u2019ll race their exact run, leg by leg.';
+      ri.value = challenge.name; ri.disabled = true;
+    } else {
+      cb.hidden = true;
+      if (ri.disabled) { ri.disabled = false; ri.value = store.get('rival', ''); }
+    }
     const best = parseFloat(store.get('best.' + course, ''));
     const bl = $('bestLine');
     if (best > 0) { bl.hidden = false; bl.textContent = 'Your best on this course: ' + SF.fmtRace(best); } else bl.hidden = true;
@@ -51,7 +64,7 @@
   $('rivalInput').value = store.get('rival', '');
 
   $('newCourseBtn').addEventListener('click', () => {
-    course = 1000 + Math.floor(Math.random() * 99000); courseKind = 'random';
+    course = 1000 + Math.floor(Math.random() * 99000); courseKind = 'random'; challenge = null;
     history.replaceState(null, '', '?course=' + course);
     refreshTitle();
   });
@@ -62,8 +75,8 @@
 
   function startRace() {
     const name = $('nameInput').value.trim(), rival = $('rivalInput').value.trim();
-    store.set('name', name); store.set('rival', rival);
-    state = SF.newRace({ seed: course, name: name || 'You', rival: rival || 'Jared', pack: setup.pack, jacket: setup.jacket === 'yes' });
+    store.set('name', name); if (!challenge) store.set('rival', rival);
+    state = SF.newRace({ seed: course, name: name || 'You', rival: rival || 'Jared', pack: setup.pack, jacket: setup.jacket === 'yes', ghost: challenge });
     $('youKey').textContent = state.name; $('rivalKey').textContent = state.rivalName;
     drawProfileBase();
     view = viewOf(state);
@@ -102,9 +115,25 @@
         svg += '<line x1="' + x + '" x2="' + x + '" y1="' + (Y(alts[i + 1]) - 2) + '" y2="' + H + '" stroke="#ffd166" stroke-width="1" stroke-dasharray="2 2" opacity=".8"/>';
       }
     });
-    svg += '<g id="rivalDot"><circle r="4.2" fill="#5cb8ff" stroke="#fff" stroke-width="1.5"/></g>';
-    svg += '<g id="youDot"><circle r="5" fill="#ff7a3d" stroke="#fff" stroke-width="1.8"/></g>';
     $('profile').innerHTML = svg;
+    const wrap = $('profileWrap');
+    wrap.querySelectorAll('.pmark, .pdot').forEach(n => n.remove());
+    const pct = (mi, alt) => ({ left: (X(mi) / W * 100) + '%', top: (Y(alt) / H * 100) + '%' });
+    SF.LEGS.forEach((l, i) => {
+      if (!l.aid) return;
+      const m = document.createElement('span'); m.className = 'pmark';
+      m.textContent = l.aid === 'finish' ? '🏁' : '💧';
+      const p = pct(cum[i + 1], alts[i + 1]); m.style.left = p.left; m.style.top = 'calc(' + p.top + ' - 4px)';
+      wrap.appendChild(m);
+    });
+    ['rival', 'you'].forEach(k => { const d = document.createElement('span'); d.className = 'pdot ' + k; d.id = k + 'Dot'; wrap.appendChild(d); });
+    const strip = $('legStrip'); strip.innerHTML = '';
+    SF.LEGS.forEach((l, i) => {
+      const seg = document.createElement('div'); seg.className = 'seg-leg'; seg.style.flex = String(l.mi);
+      seg.textContent = String(i + 1);
+      if (l.aid && l.aid !== 'finish') { const a = document.createElement('span'); a.className = 'aidpin'; a.textContent = '💧'; seg.appendChild(a); }
+      strip.appendChild(seg);
+    });
   }
 
   // ---------- view model (what the HUD shows) ----------
@@ -116,9 +145,10 @@
     return cum[s.leg];
   }
   function rivalMiles(s, clock) {
-    const c = s.course; let prevT = 0;
+    let prevT = 0;
     for (let i = 0; i < SF.LEGS.length; i++) {
-      const t = c.rivalCum[i] + s.rivalAdj;
+      const t = SF.rivalEnd(s, i);
+      if (!isFinite(t)) return cum[i];
       if (clock <= t) { const f = Math.max(0, (clock - prevT) / Math.max(1, t - prevT)); return cum[i] + SF.LEGS[i].mi * Math.min(1, f); }
       prevT = t;
     }
@@ -140,8 +170,14 @@
     wf.classList.toggle('low', v.water < 0.15);
     lf.classList.toggle('low', v.legs < 30);
     const yd = $('youDot'), rd = $('rivalDot');
-    if (yd) yd.setAttribute('transform', 'translate(' + X(v.mi).toFixed(1) + ',' + Y(altAtMi(v.mi)).toFixed(1) + ')');
-    if (rd) rd.setAttribute('transform', 'translate(' + X(v.rmi).toFixed(1) + ',' + Y(altAtMi(v.rmi)).toFixed(1) + ')');
+    if (yd) { yd.style.left = (X(v.mi) / W * 100) + '%'; yd.style.top = (Y(altAtMi(v.mi)) / H * 100) + '%'; }
+    if (rd) { rd.style.left = (X(v.rmi) / W * 100) + '%'; rd.style.top = (Y(altAtMi(v.rmi)) / H * 100) + '%'; }
+    const arrived = state.phase === 'arrive' || state.done;
+    document.querySelectorAll('#legStrip .seg-leg').forEach((seg, i) => {
+      const done = i < state.leg || (arrived && i === state.leg);
+      seg.classList.toggle('done', done);
+      seg.classList.toggle('now', !done && i === state.leg);
+    });
     const wk = state.weatherKey || SF.weatherFor(state, state.leg, state.clock);
     const wx = SF.WEATHER[wk];
     $('wxChip').textContent = wx.icon + ' ' + wx.label;
@@ -175,6 +211,19 @@
     $('cardTitle').textContent = o.title || '';
     $('cardMeta').textContent = o.meta || '';
     $('cardText').textContent = o.text || '';
+    const st = $('cardSteps'); st.innerHTML = '';
+    if (o.step) {
+      const names = [['pace', 'Pace'], ['trail', 'On the trail'], ['arrive', 'Arrive']];
+      if (o.aid) names.push(['aid', '💧 Aid stop']);
+      if (o.finish) names[2] = ['arrive', '🏁 Finish'];
+      const cur = names.findIndex(n => n[0] === o.step);
+      names.forEach((n, i) => {
+        if (i) { const a = document.createElement('span'); a.className = 'stp arrow'; a.textContent = '›'; st.appendChild(a); }
+        const e = document.createElement('span'); e.className = 'stp' + (i < cur ? ' done' : i === cur ? ' now' : ''); e.textContent = n[1]; st.appendChild(e);
+      });
+    }
+    const nb = $('cardNotes'); nb.innerHTML = '';
+    (o.notes || []).forEach(t => { const e = document.createElement('div'); e.className = 'note' + (t.startsWith('⏰') || t.startsWith('🚫') ? ' warn' : ''); e.textContent = t; nb.appendChild(e); });
     $('cardPrompt').textContent = o.prompt || '';
     const dEl = $('cardDelta'); dEl.innerHTML = '';
     (o.chips || []).forEach(c => { const s = document.createElement('span'); s.className = 'chip ' + (c.cls || ''); s.textContent = c.text; dEl.appendChild(s); });
@@ -207,6 +256,7 @@
     paintHud(view);
     setCard({
       title: current.title, meta: current.meta, text: current.text, prompt: current.prompt, alert: current.big,
+      notes: current.notes, step: current.phase === 'arrive' && current.aid ? 'aid' : current.step, aid: current.aid, finish: current.finish,
       choices: current.choices.map(c => ({ label: c.label, hint: c.hint, go: current.choices.length === 1 })),
     });
     busy = false;
@@ -227,7 +277,8 @@
     // show outcome, HUD shows the choice's effect only
     animateTo(viewOf(state), 450, () => {
       setCard({
-        title: phase === 'event' ? 'What happened' : 'Aid station', text: res.text, chips,
+        title: phase === 'event' ? 'What happened' : '💧 Aid station', text: res.text, chips,
+        step: phase === 'event' ? 'trail' : 'aid', aid: current.aid, finish: current.finish,
         choices: [{ label: 'Continue', go: true, onPick: continueOn }],
       });
       busy = false;
@@ -251,9 +302,10 @@
     if (res.finished) {
       $('resKicker').textContent = 'Finished · Course #' + state.seed;
       $('resTime').textContent = SF.fmtRace(res.time);
-      $('resSub').textContent = res.rivalGap > 0
-        ? 'You beat ' + state.rivalName + ' by ' + SF.fmtGap(res.rivalGap) + '. Frame it.'
-        : state.rivalName + ' beat you by ' + SF.fmtGap(-res.rivalGap) + '. Rematch?';
+      const who = state.ghost ? state.rivalName + '\u2019s run' : state.rivalName;
+      $('resSub').textContent = res.rivalOut ? state.rivalName + ' got pulled at ' + res.rivalOut + ' and you finished. Frame it.'
+        : res.rivalGap > 0 ? 'You beat ' + who + ' by ' + SF.fmtGap(res.rivalGap) + '. Frame it.'
+        : who + ' beat you by ' + SF.fmtGap(-res.rivalGap) + '. Rematch?';
       const prev = parseFloat(store.get('best.' + state.seed, ''));
       if (!(prev > 0) || res.time < prev) {
         store.set('best.' + state.seed, String(res.time));
@@ -268,7 +320,7 @@
     const stats = res.finished ? [
       ['Place', res.place + ' of ' + res.finishers],
       ['Cutoff', 'beat by ' + Math.round(res.cutoffBuffer) + ' min'],
-      [state.rivalName, SF.fmtRace(res.rivalFinish)],
+      [state.rivalName, isFinite(res.rivalFinish) ? SF.fmtRace(res.rivalFinish) : 'Pulled'],
       ['Ran dry', (res.stats.dry || 0) + (res.stats.dry === 1 ? ' time' : ' times')],
     ] : [
       ['Made it to', res.dnf.at],
@@ -284,7 +336,7 @@
       d.querySelector('span').textContent = icon; d.querySelector('b').textContent = name; d.querySelector('small').textContent = why;
       bx.appendChild(d);
     });
-    $('shareText').textContent = SF.shareText(state, shareUrl(state.seed));
+    $('shareText').textContent = SF.shareText(state, shareUrl(state));
     $('copyNote').textContent = '';
     $('shareBtn').hidden = !navigator.share;
     $('copyBtn').style.gridColumn = navigator.share ? '' : '1 / -1';

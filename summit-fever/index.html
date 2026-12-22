@@ -8,7 +8,7 @@
   <title>Summit Fever</title>
   <meta name="description" content="A 24-mile mountain race. Water, weather, shortcuts and one very strict cutoff.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛰️</text></svg>">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div class="app">
@@ -32,6 +32,11 @@
         <p class="kicker">24 miles · 7,500 feet up · 3 cutoffs</p>
         <h1>Summit Fever</h1>
         <p class="subtitle">Up the mountain, back down, before the sweeper gets you.</p>
+      </div>
+
+      <div class="challenge" id="challengeBox" hidden>
+        <p class="kicker">You've been challenged</p>
+        <p id="challengeText"></p>
       </div>
 
       <div class="course-pill">
@@ -62,8 +67,10 @@
       </div>
 
       <ul class="howto">
-        <li><span>🏃</span>Pick a pace for each leg. Faster burns water and legs.</li>
-        <li><span>💧</span>Run out of water and you slow way down.</li>
+        <li><span>🗺️</span>The race has 10 legs. Each leg: pick a pace, deal with what happens on the trail, then arrive.</li>
+        <li><span>🏃</span>Faster paces burn more water and legs.</li>
+        <li><span>💧</span>Some legs end at an aid station where you can refill and eat.</li>
+        <li><span>🥵</span>Run out of water and you slow way down.</li>
         <li><span>⛈️</span>Storms hit the peak in the afternoon. Faster is safer.</li>
         <li><span>⏰</span>Miss a cutoff and you get pulled from the race.</li>
       </ul>
@@ -81,14 +88,19 @@
           <div class="bar"><span class="bar-label">💧 <b id="waterText">1.5 L</b></span><div class="track"><div id="waterFill" class="fill water"></div></div></div>
           <div class="bar"><span class="bar-label">🦵 <b id="legsText">100</b></span><div class="track"><div id="legsFill" class="fill legs"></div></div></div>
         </div>
-        <svg id="profile" class="profile" viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <div class="profile-key"><span><i class="k-you"></i><b id="youKey">You</b></span><span><i class="k-rival"></i><b id="rivalKey">Jared</b></span><span id="cutoffKey" class="cutoff-key"></span></div>
+        <div class="profile-wrap" id="profileWrap">
+          <svg id="profile" class="profile" viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div>
+        <div class="legstrip" id="legStrip" aria-hidden="true"></div>
+        <div class="profile-key"><span><i class="k-you"></i><b id="youKey">You</b></span><span><i class="k-rival"></i><b id="rivalKey">Jared</b></span><span>💧 aid</span><span id="cutoffKey" class="cutoff-key"></span></div>
       </header>
 
       <article class="card" id="card" aria-live="polite">
         <p class="card-title" id="cardTitle"></p>
         <p class="card-meta" id="cardMeta"></p>
+        <div class="steps" id="cardSteps"></div>
         <p class="card-text" id="cardText"></p>
+        <div class="notes" id="cardNotes"></div>
         <div class="delta" id="cardDelta"></div>
         <p class="card-prompt" id="cardPrompt"></p>
         <div class="choices" id="choices"></div>
@@ -105,7 +117,8 @@
       <div class="res-grid" id="resGrid"></div>
       <div class="badges" id="badges"></div>
       <div class="panel share">
-        <p class="label">Brag about it</p>
+        <p class="label">Challenge a friend</p>
+        <p class="share-help">Send this. Whoever opens the link races your exact run on this course.</p>
         <pre id="shareText"></pre>
         <div class="btn-row">
           <button id="shareBtn" class="btn primary" type="button">Share</button>
@@ -121,8 +134,8 @@
     </section>
 
   </div>
-  <script src="content.js?v=4"></script>
-  <script src="engine.js?v=4"></script>
-  <script src="ui.js?v=4"></script>
+  <script src="content.js?v=5"></script>
+  <script src="engine.js?v=5"></script>
+  <script src="ui.js?v=5"></script>
 </body>
 </html>
