@@ -79,7 +79,7 @@
   function shareUrl(s) { return location.origin + location.pathname + '?' + SF.challengeQuery(s); }
 
   function refreshTitle() {
-    $('courseLabel').textContent = (courseKind === 'daily' ? "Today's course #" : courseKind === 'group' ? 'Group race · Course #' : 'Course #') + course;
+    $('courseLabel').textContent = (groupCode && !group && !groupFailed) ? 'Group race' : (courseKind === 'daily' ? "Today's course #" : courseKind === 'group' ? 'Group race · Course #' : 'Course #') + course;
     $('newCourseBtn').hidden = !!group || (!!groupCode && !groupFailed);
     const gb = $('groupBox');
     if (group) {
