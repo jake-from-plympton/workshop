@@ -305,7 +305,7 @@
       } else {
         choices = [{ label: 'Keep moving', hint: '' }];
       }
-      return { phase: 'arrive', title: 'You reach ' + leg.to, meta: SF.fmtClock(state.clock), text: lines.join(' '), prompt: leg.aid && leg.aid !== 'finish' ? 'Aid station' : '', choices };
+      return { phase: 'arrive', title: 'You reach ' + leg.to, meta: '', text: lines.join(' '), prompt: leg.aid && leg.aid !== 'finish' ? 'Aid station' : '', choices };
     }
     return { phase: state.phase };
   };

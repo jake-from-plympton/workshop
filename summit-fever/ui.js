@@ -308,4 +308,21 @@
   });
 
   refreshTitle();
+
+  // Testing aid: add #demo to the address to watch a bot play a whole race fast.
+  if (location.hash === '#demo') {
+    let n = 0;
+    startRace();
+    const timer = setInterval(() => {
+      if (!$('raceScreen').classList.contains('active')) { clearInterval(timer); return; }
+      if (busy) return;
+      const btns = document.querySelectorAll('#choices button');
+      if (!btns.length) return;
+      let i = 0;
+      if (current && current.phase === 'pace' && btns.length === 3) i = state.legs > 60 ? 2 : 1;
+      else if (current && current.phase === 'arrive' && btns.length === 3) i = state.legs < 55 ? 1 : 0;
+      else i = (n++) % btns.length;
+      btns[Math.min(i, btns.length - 1)].click();
+    }, 300);
+  }
 })();
