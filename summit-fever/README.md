@@ -1,0 +1,27 @@
+# Summit Fever
+
+Game #2 from the Jake & Jared Workshop. A one-player mountain race for phones: the Crooked Peak Skyrace, 24 miles up and back with 7,500 feet of climbing. Pick a pace for each leg, juggle water and leg energy, deal with trail events and afternoon storms, and beat the cutoffs. A run takes about 10 minutes and ends with a finish time you can copy and send.
+
+## Files
+
+| File | What it holds |
+| --- | --- |
+| `content.js` | The course, paces, gear, weather and every trail event. Edit this to add events or change the jokes. |
+| `engine.js` | Game rules with no page code: timing, water, legs, rival, cutoffs, results and share text. |
+| `ui.js` | Screens, the top bar, the elevation profile and buttons. |
+| `index.html`, `style.css` | Page and look. |
+
+## Courses
+
+- Every course number gives the same weather, rival pace and trail events, and the same luck for the same choice. That makes times comparable.
+- With no number, everyone gets the same "today's course". `?course=1234` opens a specific one, and the share text includes that link.
+
+## Adding group voting later
+
+The engine already works one decision at a time:
+
+- `SF.decision(state)` returns the prompt and the choices.
+- `SF.choose(state, i)` applies choice `i` and returns what happened.
+- Outcomes are seeded by course, leg, step and choice, so every phone would show the same result.
+
+A live version could show `decision()` to everyone through Supabase Realtime, collect votes, and call `choose()` with the winner. Nothing in `engine.js` would need to change.
