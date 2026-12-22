@@ -2,111 +2,74 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#1d2a4a">
-  <title>The Two Trees: The Rematch</title>
-  <meta name="description" content="Two trees. Two runners. One rematch.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>">
-  <link rel="stylesheet" href="style.css">
+  <title>Jake &amp; Jared Workshop</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛠️</text></svg>">
+  <style>
+    :root { --ink:#fff8ee; --muted:#d8cfe8; --gold:#ffd166; --jared:#ff7a3d; --jake:#22c3b5; --line:rgba(255,255,255,.14);
+      --font:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: var(--font); color: var(--ink); min-height: 100vh;
+      background:
+        radial-gradient(1200px 500px at 50% 110%, rgba(255,138,92,.55), transparent 60%),
+        radial-gradient(900px 400px at 15% -10%, rgba(120,90,220,.45), transparent 60%),
+        linear-gradient(180deg, #1d2a4a, #3b2f63 70%, #5a3566);
+      background-attachment: fixed;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 18px 40px; }
+    .kicker { margin: 0; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); font-weight: 800; }
+    h1 { margin: 6px 0 0; font-size: clamp(40px, 10vw, 72px); line-height: .98; font-weight: 900; letter-spacing: -.02em;
+      background: linear-gradient(180deg, #fff 30%, #ffe0b8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lede { margin: 14px 0 0; font-size: 18px; line-height: 1.45; color: var(--muted); max-width: 560px; }
+    .games { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 14px; }
+    .game {
+      display: flex; gap: 16px; align-items: center; padding: 18px; border-radius: 22px; text-decoration: none; color: inherit;
+      background: rgba(20,18,40,.7); border: 1px solid var(--line); box-shadow: 0 14px 30px rgba(0,0,0,.3);
+      transition: transform .12s ease, border-color .12s ease;
+    }
+    .game:hover, .game:focus-visible { transform: translateY(-2px); border-color: var(--gold); outline: none; }
+    .art { flex: 0 0 84px; height: 84px; border-radius: 18px; display: grid; place-items: center; font-size: 40px;
+      background: linear-gradient(160deg, #5fbf5a, #3f9a46); box-shadow: inset 0 0 0 3px rgba(255,255,255,.12); }
+    .info { flex: 1; min-width: 0; }
+    .info h2 { margin: 0; font-size: 22px; font-weight: 900; }
+    .info p { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 1.35; }
+    .tags { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px;
+      background: rgba(255,255,255,.1); border: 1px solid var(--line); }
+    .tag.hot { background: rgba(255,122,61,.25); border-color: rgba(255,122,61,.6); }
+    .go { flex: 0 0 auto; font-weight: 900; font-size: 15px; color: #2a1606; padding: 10px 16px; border-radius: 14px;
+      background: linear-gradient(180deg, #ffe08a, #ffb23f); box-shadow: 0 4px 0 #c9771a; }
+    .soon { padding: 18px; border-radius: 22px; border: 2px dashed var(--line); color: var(--muted); text-align: center; font-weight: 700; }
+    footer { margin-top: 34px; color: rgba(255,248,238,.55); font-size: 13px; text-align: center; }
+    @media (max-width: 520px) { .go { display: none; } .art { flex-basis: 68px; height: 68px; font-size: 32px; } }
+  </style>
 </head>
 <body>
-  <canvas id="confetti" aria-hidden="true"></canvas>
-  <button id="muteBtn" class="corner-btn" type="button" aria-label="Turn sound off">🔊</button>
+  <main>
+    <p class="kicker">Now building</p>
+    <h1>Jake &amp; Jared Workshop</h1>
+    <p class="lede">Small games, built fast, mostly for fun. This is where they all live.</p>
 
-  <div class="app">
-
-    <!-- TITLE -->
-    <section id="titleScreen" class="screen active">
-      <div class="hero">
-        <svg class="hero-art" viewBox="0 0 360 150" aria-hidden="true">
-          <defs>
-            <radialGradient id="canopyA" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#7ee081"/><stop offset="1" stop-color="#2f8f46"/></radialGradient>
-          </defs>
-          <ellipse cx="180" cy="112" rx="150" ry="30" fill="none" stroke="#e8c48a" stroke-width="14" opacity=".9"/>
-          <ellipse cx="180" cy="112" rx="150" ry="30" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 7" opacity=".55"/>
-          <g class="tree-l"><rect x="64" y="70" width="10" height="40" rx="3" fill="#7a4a2a"/><circle cx="69" cy="58" r="26" fill="url(#canopyA)"/><circle cx="52" cy="70" r="16" fill="#3ea556"/><circle cx="86" cy="70" r="16" fill="#3ea556"/></g>
-          <g class="tree-r"><rect x="286" y="70" width="10" height="40" rx="3" fill="#7a4a2a"/><circle cx="291" cy="58" r="26" fill="url(#canopyA)"/><circle cx="274" cy="70" r="16" fill="#3ea556"/><circle cx="308" cy="70" r="16" fill="#3ea556"/></g>
-          <g class="dot-jared"><circle r="8" fill="#ff7a3d" stroke="#fff" stroke-width="2.5"/></g>
-          <g class="dot-jake"><circle r="8" fill="#22c3b5" stroke="#fff" stroke-width="2.5"/></g>
-        </svg>
-        <p class="kicker">Two trees. Two runners. One grudge.</p>
-        <h1>The Two Trees</h1>
-        <p class="subtitle">The Rematch</p>
-      </div>
-
-      <div class="record-pill" aria-live="polite">All-time record: <b>Jake <span class="rec-jake">1</span></b> · <b>Jared <span class="rec-jared">0</span>*</b></div>
-
-      <ul class="howto">
-        <li><span>👆</span><div>Tap as fast as you can to run. On a laptop, mash <kbd>Space</kbd>.</div></li>
-        <li><span>🎯</span><div>Catch Jake before Jake catches you.</div></li>
-        <li><span>☕</span><div>Coffee makes you fast. Coffee also has consequences.</div></li>
-        <li><span>📱</span><div>Feeling cocky? Send Jake a summit text mid-race.</div></li>
-      </ul>
-
-      <button id="startBtn" class="big-btn" type="button">Start the rematch</button>
-      <p class="invite">Game #1 from the Jake &amp; Jared workshop. The real ones are next.</p>
-    </section>
-
-    <!-- RACE -->
-    <section id="raceScreen" class="screen">
-      <div class="hud">
-        <div class="hud-time"><span class="hud-label">Time</span><span id="hudTime">0:00</span></div>
-        <div class="hud-meter">
-          <div class="meter-row">
-            <span class="meter-label">You → Jake</span>
-            <span class="meter-val" id="gapAhead">–</span>
+    <ul class="games">
+      <li>
+        <a class="game" href="two-trees/">
+          <div class="art" aria-hidden="true">🌳</div>
+          <div class="info">
+            <h2>The Two Trees: The Rematch</h2>
+            <p>A completely fair chase around two trees. You're Jared. Catch Jake before Jake catches you.</p>
+            <div class="tags"><span class="tag hot">Game #1</span><span class="tag">1 player</span><span class="tag">Phone or laptop</span></div>
           </div>
-          <div class="meter"><div class="meter-fill ahead" id="meterAhead"></div></div>
-          <div class="meter-row danger-row">
-            <span class="meter-label">Jake → you</span>
-            <span class="meter-val" id="gapBehind">–</span>
-          </div>
-          <div class="meter"><div class="meter-fill behind" id="meterBehind"></div></div>
-        </div>
-      </div>
+          <span class="go">Play</span>
+        </a>
+      </li>
+      <li class="soon">Game #2 is on the workbench. 🔧</li>
+    </ul>
 
-      <div class="stage" id="stage">
-        <canvas id="track"></canvas>
-        <div id="banner" class="banner hidden"><div class="banner-title" id="bannerTitle"></div><div class="banner-line" id="bannerLine"></div></div>
-        <div id="textBubble" class="text-bubble hidden" aria-live="polite">
-          <div class="tb-head">📱 Jared → Jake</div>
-          <div class="tb-body" id="textBody"></div>
-          <div class="tb-receipt" id="textReceipt">Delivered</div>
-        </div>
-      </div>
-
-      <div class="controls">
-        <button id="tapBtn" class="tap-btn" type="button" aria-label="Run">
-          <span class="tap-main">TAP TO RUN</span>
-          <span class="tap-sub" id="tapSub">tap tap tap tap</span>
-        </button>
-        <div class="side-btns">
-          <button id="tauntBtn" class="side-btn taunt" type="button"><span>📱</span>Send taunt</button>
-          <button id="downBtn" class="side-btn down" type="button"><span>✂️</span>Downgrade</button>
-        </div>
-      </div>
-      <p class="key-hint">Laptop: <kbd>Space</kbd> run · <kbd>T</kbd> taunt · <kbd>D</kbd> downgrade</p>
-    </section>
-
-    <!-- LOSS -->
-    <section id="lossScreen" class="screen">
-      <div class="loss-card">
-        <div class="loss-emoji" aria-hidden="true">🌳🏃‍♂️💨🌳</div>
-        <h2 class="loss-title">CAUGHT!</h2>
-        <p class="loss-sub">Jake wins. Again.</p>
-        <p class="roast" id="roast"></p>
-        <div class="stats" id="stats"></div>
-        <div class="record-pill big">All-time record: <b>Jake <span class="rec-jake">1</span></b> · <b>Jared <span class="rec-jared">0</span>*</b></div>
-        <button id="rematchBtn" class="big-btn" type="button">Rematch</button>
-        <button id="homeBtn" class="ghost-btn" type="button">Back to the start</button>
-        <p class="invite strong">Game #1 from the Jake &amp; Jared workshop. The real ones are next. You in?</p>
-      </div>
-    </section>
-
-    <p class="fineprint">*You can totally win this, Jake didn't build it so Jake always wins…that would be cruel, no way he did that</p>
-  </div>
-
-  <script src="game.js"></script>
+    <footer>Jake &amp; Jared Workshop</footer>
+  </main>
 </body>
 </html>

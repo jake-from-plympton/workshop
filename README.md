@@ -1,33 +1,21 @@
-# The Two Trees: The Rematch
+# Jake & Jared Workshop
 
-A tiny browser game: two trees about 100 yards apart, two runners on opposite sides of the loop, and whoever catches the other wins. You play as Jared. Jake is the computer. It is completely fair.*
+One repo for all of our games. Each game lives in its own folder, and the home page (`index.html`) links to each one.
 
-Play it: open `index.html`, or visit the GitHub Pages link for this repo.
+| Folder | Game | Live link |
+| --- | --- | --- |
+| `two-trees/` | The Two Trees: The Rematch | `/two-trees/` on this repo's GitHub Pages site |
 
-## How to play
+## How it works
 
-- Tap the big button as fast as you can to run (on a laptop, mash **Space**).
-- Catch Jake before Jake catches you.
-- ☕ Coffee makes you fast. Coffee also has consequences.
-- 📱 **Send taunt** texts Jake mid-race. Results may vary (they won't).
-- ✂️ **Downgrade** shortens the loop, a time-honored Jared race-day tradition.
+- GitHub Pages serves this repo from the `main` branch, root folder. Every folder becomes its own page, for example `.../workshop/two-trees/`.
+- Each game is self-contained: its own `index.html`, CSS, JS and README, using relative paths only.
+- No build step. Push to `main` and the site updates in a minute or so.
 
-## Files
+## Adding a game
 
-| File | What it is |
-| --- | --- |
-| `index.html` | Screens and layout |
-| `style.css` | Look and feel |
-| `game.js` | Game engine. All jokes, taunts, rigs and roasts live in the `CONTENT` block at the top |
+1. Make a new folder, for example `my-game/`, with an `index.html` inside.
+2. Add a card for it to the list in the root `index.html`.
+3. Push to `main`.
 
-No build step, no backend, no trackers, no external fonts. Sound is generated with the Web Audio API. The all-time record is kept in the browser's local storage.
-
-## Changing it
-
-- **Jokes and lines:** edit `CONTENT` at the top of `game.js`.
-- **Difficulty and pacing:** edit `CFG` in `game.js` (tap power, Jake's speed, when the finale starts).
-- **Names and colors:** search `game.js` for `JARED` and `JAKE` in `render()`, and the color variables at the top of `style.css`.
-
-Game #1 from the Jake & Jared workshop. The real ones are next.
-
-*You can totally win this, Jake didn't build it so Jake always wins…that would be cruel, no way he did that
+If a game ever outgrows this repo, it can move to a repo of its own.

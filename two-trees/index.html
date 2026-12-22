@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1d2a4a">
+  <title>The Two Trees: The Rematch</title>
+  <meta name="description" content="Two trees. Two runners. One rematch.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌳</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <button id="muteBtn" class="corner-btn" type="button" aria-label="Turn sound off">🔊</button>
+
+  <div class="app">
+
+    <!-- TITLE -->
+    <section id="titleScreen" class="screen active">
+      <div class="hero">
+        <svg class="hero-art" viewBox="0 0 360 150" aria-hidden="true">
+          <defs>
+            <radialGradient id="canopyA" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#7ee081"/><stop offset="1" stop-color="#2f8f46"/></radialGradient>
+          </defs>
+          <ellipse cx="180" cy="112" rx="150" ry="30" fill="none" stroke="#e8c48a" stroke-width="14" opacity=".9"/>
+          <ellipse cx="180" cy="112" rx="150" ry="30" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 7" opacity=".55"/>
+          <g class="tree-l"><rect x="64" y="70" width="10" height="40" rx="3" fill="#7a4a2a"/><circle cx="69" cy="58" r="26" fill="url(#canopyA)"/><circle cx="52" cy="70" r="16" fill="#3ea556"/><circle cx="86" cy="70" r="16" fill="#3ea556"/></g>
+          <g class="tree-r"><rect x="286" y="70" width="10" height="40" rx="3" fill="#7a4a2a"/><circle cx="291" cy="58" r="26" fill="url(#canopyA)"/><circle cx="274" cy="70" r="16" fill="#3ea556"/><circle cx="308" cy="70" r="16" fill="#3ea556"/></g>
+          <g class="dot-jared"><circle r="8" fill="#ff7a3d" stroke="#fff" stroke-width="2.5"/></g>
+          <g class="dot-jake"><circle r="8" fill="#22c3b5" stroke="#fff" stroke-width="2.5"/></g>
+        </svg>
+        <p class="kicker">Two trees. Two runners. One grudge.</p>
+        <h1>The Two Trees</h1>
+        <p class="subtitle">The Rematch</p>
+      </div>
+
+      <div class="record-pill" aria-live="polite">All-time record: <b>Jake <span class="rec-jake">1</span></b> · <b>Jared <span class="rec-jared">0</span>*</b></div>
+
+      <ul class="howto">
+        <li><span>👆</span><div>Tap as fast as you can to run. On a laptop, mash <kbd>Space</kbd>.</div></li>
+        <li><span>🎯</span><div>Catch Jake before Jake catches you.</div></li>
+        <li><span>☕</span><div>Coffee makes you fast. Coffee also has consequences.</div></li>
+        <li><span>📱</span><div>Feeling cocky? Send Jake a summit text mid-race.</div></li>
+      </ul>
+
+      <button id="startBtn" class="big-btn" type="button">Start the rematch</button>
+      <p class="invite">Game #1 from the Jake &amp; Jared workshop. The real ones are next.</p>
+    </section>
+
+    <!-- RACE -->
+    <section id="raceScreen" class="screen">
+      <div class="hud">
+        <div class="hud-time"><span class="hud-label">Time</span><span id="hudTime">0:00</span></div>
+        <div class="hud-meter">
+          <div class="meter-row">
+            <span class="meter-label">You → Jake</span>
+            <span class="meter-val" id="gapAhead">–</span>
+          </div>
+          <div class="meter"><div class="meter-fill ahead" id="meterAhead"></div></div>
+          <div class="meter-row danger-row">
+            <span class="meter-label">Jake → you</span>
+            <span class="meter-val" id="gapBehind">–</span>
+          </div>
+          <div class="meter"><div class="meter-fill behind" id="meterBehind"></div></div>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="track"></canvas>
+        <div id="banner" class="banner hidden"><div class="banner-title" id="bannerTitle"></div><div class="banner-line" id="bannerLine"></div></div>
+        <div id="textBubble" class="text-bubble hidden" aria-live="polite">
+          <div class="tb-head">📱 Jared → Jake</div>
+          <div class="tb-body" id="textBody"></div>
+          <div class="tb-receipt" id="textReceipt">Delivered</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="tapBtn" class="tap-btn" type="button" aria-label="Run">
+          <span class="tap-main">TAP TO RUN</span>
+          <span class="tap-sub" id="tapSub">tap tap tap tap</span>
+        </button>
+        <div class="side-btns">
+          <button id="tauntBtn" class="side-btn taunt" type="button"><span>📱</span>Send taunt</button>
+          <button id="downBtn" class="side-btn down" type="button"><span>✂️</span>Downgrade</button>
+        </div>
+      </div>
+      <p class="key-hint">Laptop: <kbd>Space</kbd> run · <kbd>T</kbd> taunt · <kbd>D</kbd> downgrade</p>
+    </section>
+
+    <!-- LOSS -->
+    <section id="lossScreen" class="screen">
+      <div class="loss-card">
+        <div class="loss-emoji" aria-hidden="true">🌳🏃‍♂️💨🌳</div>
+        <h2 class="loss-title">CAUGHT!</h2>
+        <p class="loss-sub">Jake wins. Again.</p>
+        <p class="roast" id="roast"></p>
+        <div class="stats" id="stats"></div>
+        <div class="record-pill big">All-time record: <b>Jake <span class="rec-jake">1</span></b> · <b>Jared <span class="rec-jared">0</span>*</b></div>
+        <button id="rematchBtn" class="big-btn" type="button">Rematch</button>
+        <button id="homeBtn" class="ghost-btn" type="button">Back to the start</button>
+        <p class="invite strong">Game #1 from the Jake &amp; Jared workshop. The real ones are next. You in?</p>
+      </div>
+    </section>
+
+    <p class="fineprint">*You can totally win this, Jake didn't build it so Jake always wins…that would be cruel, no way he did that</p>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
