@@ -157,7 +157,7 @@
     if (reduce || !from) { view = target; paintHud(view); done(); return; }
     const t0 = performance.now();
     function frame(now) {
-      const f = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - f, 3);
+      const f = Math.max(0, Math.min(1, (now - t0) / ms)), e = 1 - Math.pow(1 - f, 3);
       paintHud({
         clock: lerp(from.clock, target.clock, e), water: lerp(from.water, target.water, e), legs: lerp(from.legs, target.legs, e),
         mi: lerp(from.mi, target.mi, e), rmi: lerp(from.rmi, target.rmi, e),
