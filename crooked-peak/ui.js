@@ -1,4 +1,4 @@
-/* Summit Fever UI. All game rules live in engine.js. */
+/* Crooked Peak UI. All game rules live in engine.js. */
 (function () {
   const SF = window.SF;
   const $ = id => document.getElementById(id);

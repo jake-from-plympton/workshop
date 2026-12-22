@@ -1,4 +1,4 @@
-# Summit Fever
+# Crooked Peak
 
 Game #2 from the Jake & Jared Workshop. A one-player mountain race for phones: the Crooked Peak Skyrace, 24 miles up and back with 7,500 feet of climbing. Pick a pace for each leg, juggle water and leg energy, deal with trail events and afternoon storms, and beat the cutoffs. A run takes about 10 minutes and ends with a finish time you can copy and send.
 
@@ -22,7 +22,7 @@ The share text at the end holds a challenge link (`?course=...&vs=Name&s=...`). 
 
 ## Testing
 
-Add `#demo` to the address (for example `.../summit-fever/?course=777#demo`) to watch a bot play a whole race in about a minute.
+Add `#demo` to the address (for example `.../crooked-peak/?course=777#demo`) to watch a bot play a whole race in about a minute.
 
 ## Adding group voting later
 

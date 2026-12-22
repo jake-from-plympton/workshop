@@ -1,4 +1,4 @@
-/* Summit Fever: course, weather and trail events.
+/* Crooked Peak: course, weather and trail events.
    Everything you might want to tweak for fun lives in this file.
    Events get a helper `a` with:
      a.time(min)   add minutes to your race clock (negative saves time)

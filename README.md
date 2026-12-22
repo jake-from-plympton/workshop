@@ -5,7 +5,8 @@ One repo for all of our games. Each game lives in its own folder, and the home p
 | Folder | Game | Live link |
 | --- | --- | --- |
 | `two-trees/` | The Two Trees: The Rematch | `/two-trees/` on this repo's GitHub Pages site |
-| `summit-fever/` | Summit Fever | `/summit-fever/` (add `?course=123` to race a specific course) |
+| `crooked-peak/` | Crooked Peak (was Summit Fever) | `/crooked-peak/` (add `?course=123` to race a specific course) |
+| `summit-fever/` | Redirect to `crooked-peak/` so old links keep working | |
 | `interview/` | The Workshop Interview (private links only, not on the home page) | `/interview/?who=...&k=...` |
 
 ## How it works

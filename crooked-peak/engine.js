@@ -1,4 +1,4 @@
-/* Summit Fever engine: game rules with no DOM.
+/* Crooked Peak engine: game rules with no DOM.
    The UI (or a future group-voting layer) only needs:
      SF.newRace(opts)      -> state
      SF.decision(state)    -> { phase, title, text, choices:[{label, hint}] }
@@ -472,7 +472,7 @@
 
   SF.shareText = function (state, url) {
     const res = SF.results(state);
-    const lines = ['⛰️ Summit Fever · Course #' + state.seed];
+    const lines = ['⛰️ Crooked Peak · Course #' + state.seed];
     if (res.finished) {
       lines.push(state.name + ' finished the ' + SF.RACE.name + ' in ' + SF.fmtRace(res.time));
       lines.push('Place ' + res.place + ' of ' + res.finishers + ' · beat the cutoff by ' + Math.round(res.cutoffBuffer) + ' min');
