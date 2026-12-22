@@ -8,6 +8,7 @@ One repo for all of our games. Each game lives in its own folder, and the home p
 | `crooked-peak/` | Crooked Peak (was Summit Fever) | `/crooked-peak/` (add `?course=123` to race a specific course) |
 | `summit-fever/` | Redirect to `crooked-peak/` so old links keep working | |
 | `interview/` | The Workshop Interview (private links only, not on the home page) | `/interview/?who=...&k=...` |
+| `takeaways/` | Interview takeaways and next steps (same private links; text lives in Supabase) | `/takeaways/?who=...&k=...` |
 
 ## How it works
 

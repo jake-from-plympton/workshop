@@ -295,6 +295,7 @@
         h("h1", {}, a.title),
         h("p", { class: "lede" }, a.line),
         h("p", { class: "lede small" }, `Your answers are saved. Once ${them} finishes too, they get lined up side by side to find the overlap and the best first project.`),
+        h("a", { class: "btn primary", href: `../takeaways/?who=${encodeURIComponent(who)}&k=${encodeURIComponent(linkKey)}` }, "See the takeaways"),
         h("button", { class: "btn ghost", onclick: () => go(0) }, "Look over or change my answers"),
         h("a", { class: "btn ghost", href: "../" }, "Back to the Workshop")));
   }
