@@ -453,7 +453,7 @@
     if (!name) { $('nameInput').focus(); $('nameInput').placeholder = 'Add your name first'; $('inviteNote').textContent = 'Add your name first, so friends know who invited them.'; return; }
     store.set('name', name);
     $('inviteNote').textContent = ''; $('inviteBox').hidden = true;
-    const linkP = group ? Promise.resolve(groupUrl(group.code)) : rpc('cp_create_challenge', { p_course: course, p_host: name }).then(code => {
+    const linkP = group ? Promise.resolve(groupUrl(group.code)) : (groupCode && !groupFailed) ? Promise.resolve(groupUrl(groupCode)) : rpc('cp_create_challenge', { p_course: course, p_host: name }).then(code => {
       group = { code, course, host: name, entries: [] }; courseKind = 'group';
       history.replaceState(null, '', '?c=' + code);
       refreshTitle();
