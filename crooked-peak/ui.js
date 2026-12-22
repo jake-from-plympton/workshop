@@ -87,7 +87,7 @@
       const n = group.entries.length;
       $('groupKicker').textContent = 'Group race · ' + n + (n === 1 ? ' runner' : ' runners') + ' so far';
       const lead = groupRival($('nameInput').value);
-      $('groupText').textContent = group.host + ' started this race. ' + (lead ? 'Your rival is ' + lead.name + '\u2019s run, the best on the board.' : 'Nobody has finished yet, so you set the time to beat.');
+      $('groupText').textContent = group.host + ' started this race. ' + (lead ? 'Your rival is ' + lead.name + '\u2019s run, the best on the board.' : n ? 'Your run is the only one on the board so far.' : 'Nobody has raced yet, so you set the time to beat.');
       renderBoard($('groupBoard'), group.entries, $('nameInput').value, 8);
     } else if (groupCode && !groupFailed) {
       gb.hidden = false; $('groupKicker').textContent = 'Group race'; $('groupText').textContent = 'Loading the leaderboard\u2026'; $('groupBoard').innerHTML = '';
