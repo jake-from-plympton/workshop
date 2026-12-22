@@ -239,7 +239,7 @@ const CONTENT = {
   function resize() {
     const w = stage.clientWidth || Math.min(innerWidth - 28, 980);
     vertical = w < 600;
-    const avail = innerHeight - (vertical ? 330 : 300);
+    const avail = innerHeight - (vertical ? 330 : 340);
     let h = vertical ? clamp(avail, 240, w * 1.25) : clamp(avail, 240, w * 0.5);
     W = w; H = Math.round(h);
     DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -716,6 +716,10 @@ const CONTENT = {
     banner.classList.add("hidden"); bubble.classList.add("hidden");
     tauntBtn.disabled = false; downBtn.disabled = false;
     hudTime.textContent = "0:00";
+    gapAheadEl.textContent = "–"; gapBehindEl.textContent = "–";
+    gapAheadEl.className = "meter-val"; gapBehindEl.className = "meter-val";
+    meterAhead.style.width = "50%"; meterBehind.style.width = "50%";
+    tapSub.textContent = "tap tap tap tap";
     show("race");
     tapBtn.focus({ preventScroll: true });
   }
