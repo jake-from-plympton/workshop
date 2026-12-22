@@ -328,7 +328,9 @@
       setStatus("warn", "Offline, saving on this phone");
     }
     document.title = `Workshop Interview · ${me}`;
-    idx = -1;
+    // ?step=N opens screen N directly (handy for testing).
+    const jump = parseInt(params.get("step"), 10);
+    idx = Number.isFinite(jump) ? Math.max(-1, Math.min(total, jump)) : -1;
     render();
   }
   start();
