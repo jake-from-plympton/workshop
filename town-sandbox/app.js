@@ -113,7 +113,7 @@
         <h3>Fixed rules (settled)</h3>
         <ul>
           <li>Two sides, Law and Outlaw. The Sheriff and the Most Wanted are public, everyone else is hidden.</li>
-          <li>Gold from the mine and bank is at the center. Outlaws win the moment their haul reaches X.</li>
+          <li>Gold from the mine and bank is at the center. Here the Outlaws win the moment their haul reaches X (the doc's lead idea).</li>
           <li>Each showdown has targets: bank heist, gambling hustle, and the train on shipment days.</li>
           <li>The side with more players at a spot wins it. Abilities can tip a fight.</li>
           <li>One simple ability per player, uneven power. Jailed players come back.</li>
