@@ -81,6 +81,7 @@
     for (let i = 0; i < items.length; i++) { r -= weights[i]; if (r <= 0) return items[i]; }
     return items[items.length - 1];
   }
+  function nug(n) { n = Math.round(Number(n) * 10) / 10; return n + (n === 1 ? ' nugget' : ' nuggets'); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function merged(settings) { const s = Object.assign(clone(DEFAULTS), settings || {}); s.roles = Object.assign(clone(DEFAULTS.roles), (settings && settings.roles) || {}); return s; }
 
@@ -287,7 +288,7 @@
         const lost = Math.ceil(state.haul / 2);
         state.haul -= lost;
         newJail.push(mw.id);
-        lines.push(`ARREST! ${mw.name} is caught. The Outlaws lose $${lost} of the haul and the Most Wanted sits out the next showdown.`);
+        lines.push(`ARREST! ${mw.name} is caught. The Outlaws lose ${nug(lost)} of the haul and the Most Wanted sits out the next showdown.`);
       }
     }
 
@@ -296,17 +297,17 @@
       const t = TARGETS[r.target];
       let level = s.reveal;
       if (r.target === 'hustle' && s.hustleQuiet) level = level === 'names' ? 'counts' : 'gold';
-      const outcome = r.winner === 'outlaw' ? `Outlaws took $${r.moved}` : r.winner === 'law' ? 'Law held it' : r.winner === 'split' ? (r.moved > 0 ? `Standoff, Outlaws slipped away with $${r.moved}` : 'Standoff, no gold moved') : r.winner === 'standoff' ? 'Standoff, no gold moved' : 'Nobody showed';
+      const outcome = r.winner === 'outlaw' ? `Outlaws took ${nug(r.moved)}` : r.winner === 'law' ? 'Law held it' : r.winner === 'split' ? (r.moved > 0 ? `Standoff, Outlaws slipped away with ${nug(r.moved)}` : 'Standoff, no gold moved') : r.winner === 'standoff' ? 'Standoff, no gold moved' : 'Nobody showed';
       let who = '';
       if (level === 'names') who = r.here.length ? `: ${r.here.map(i => seats[i].name).join(', ')}` : '';
       else if (level === 'counts') who = `: ${r.here.length} ${r.here.length === 1 ? 'person' : 'people'}`;
-      if (level === 'gold') publicLines.push(`${t.emoji} ${t.short}: ${(r.winner === 'outlaw' || r.winner === 'split') && r.moved > 0 ? `$${r.moved} went missing` : r.winner === 'empty' ? 'quiet' : 'gold is safe'}.`);
+      if (level === 'gold') publicLines.push(`${t.emoji} ${t.short}: ${(r.winner === 'outlaw' || r.winner === 'split') && r.moved > 0 ? `${nug(r.moved)} went missing` : r.winner === 'empty' ? 'quiet' : 'gold is safe'}.`);
       else publicLines.push(`${t.emoji} ${t.short}${who}. ${outcome}.`);
       if (r.jailed != null) publicLines.push(`${seats[r.jailed].name} was jailed at the ${t.short}.`);
       if (r.pinned) publicLines.push(`The Sheriff is pinned down for the next showdown.`);
     }
     if (arrested) publicLines.push(`The Most Wanted was arrested.`);
-    publicLines.push(s.publicHaul ? `Outlaw haul: $${state.haul} of $${state.X}.` : 'The haul stays secret.');
+    publicLines.push(s.publicHaul ? `Outlaw haul: ${nug(state.haul)} of ${nug(state.X)}.` : 'The haul stays secret.');
 
     // jail / pin bookkeeping
     for (const seat of seats) { if (seat.jailedFor > 0) seat.jailedFor--; if (seat.pinnedFor > 0) seat.pinnedFor--; }
@@ -460,7 +461,7 @@
     return out;
   }
 
-  const api = { TARGETS, ROLES, DEFAULTS, NAMES, SAFETY_CAP, merged, deal, resolve, botMoves, voteJail, runMany, playBotGame, xFor, autoX, hiddenOutlawCount, makeRng, roleSide };
+  const api = { nug, TARGETS, ROLES, DEFAULTS, NAMES, SAFETY_CAP, merged, deal, resolve, botMoves, voteJail, runMany, playBotGame, xFor, autoX, hiddenOutlawCount, makeRng, roleSide };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TownEngine = api;
 })(typeof window !== 'undefined' ? window : this);

@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const E = window.TownEngine;
+  const nug = E.nug;
   const $ = sel => document.querySelector(sel);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const STORE = 'town-sandbox-v1';
@@ -20,8 +21,8 @@
       { key: 'endMode', label: 'Game length', type: 'seg', doc: 22, opts: [['clock', 'Set clock'], ['untilWin', 'Until a win']],
         help: () => `"Until a win" has a safety stop at ${E.SAFETY_CAP} showdowns.` },
       { key: 'showdowns', label: 'Showdowns on the clock', type: 'num', min: 2, max: 12, doc: 22, show: s => s.endMode === 'clock' },
-      { key: 'X', label: 'Gold the Outlaws need (X)', type: 'num', min: 0, max: 60, auto: true, doc: 23,
-        help: s => `Auto is about a third of the gold at stake over the game: $${E.autoX(s)} with these rules.` },
+      { key: 'X', label: 'Nuggets the Outlaws need (X)', type: 'num', min: 0, max: 60, auto: true, doc: 23,
+        help: s => `Auto is about a third of the gold at stake over the game: ${nug(E.autoX(s))} with these rules.` },
       { key: 'lawWin', label: 'How Law wins', type: 'seg', doc: 11, opts: [['both', 'Arrest or hold out'], ['gold', 'Hold out only'], ['arrest', 'Arrest only']] },
       { key: 'arrestEffect', label: 'What an arrest does', type: 'seg', doc: 28, opts: [['win', 'Law wins'], ['setback', 'Setback']],
         help: s => s.lawWin === 'gold' ? 'With "Hold out only", an arrest is always a setback.' : 'Setback: Outlaws lose half the haul and the Most Wanted sits out the next showdown.' },
@@ -31,10 +32,10 @@
       { key: 'spotMode', label: 'Where players go', type: 'seg', doc: 12, opts: [['choose', 'Players pick a spot'], ['one', 'App picks one spot']] },
       { key: 'targetsOffered', label: 'Targets offered', type: 'seg', doc: 25, opts: [[3, 'Up to 3'], [2, '2']], show: s => s.spotMode === 'choose' },
       { key: 'shipment', label: 'Train shipment days', type: 'seg', doc: 25, opts: [['alternate', 'Every other'], ['random', 'Random'], ['always', 'Every time']] },
-      { key: 'goldBank', label: 'Gold at the bank', type: 'num', min: 0, max: 20, doc: 25 },
-      { key: 'goldTrain', label: 'Gold on the train', type: 'num', min: 0, max: 20, doc: 25 },
-      { key: 'goldHustle', label: 'Gold at the hustle', type: 'num', min: 0, max: 20, doc: 25 },
-      { key: 'mineClimb', label: 'Mine sends more each showdown (+$1)', type: 'bool', doc: 25 },
+      { key: 'goldBank', label: 'Nuggets at the bank', type: 'num', min: 0, max: 20, doc: 25 },
+      { key: 'goldTrain', label: 'Nuggets on the train', type: 'num', min: 0, max: 20, doc: 25 },
+      { key: 'goldHustle', label: 'Nuggets at the hustle', type: 'num', min: 0, max: 20, doc: 25 },
+      { key: 'mineClimb', label: 'Mine sends 1 more nugget each showdown', type: 'bool', doc: 25 },
       { key: 'tie', label: 'A tie at a spot', type: 'seg', doc: 13, opts: [['standoff', 'Standoff'], ['split', 'Half the gold'], ['outlaw', 'Outlaws get away'], ['law', 'Law holds']] },
       { key: 'sitOut', label: 'Players can stay home', type: 'bool', doc: 27 },
       { key: 'reveal', label: 'What a showdown reveals', type: 'seg', doc: 24, opts: [['names', 'Names'], ['counts', 'Head counts'], ['gold', 'Only gold']],
@@ -165,7 +166,7 @@
       return `<section class="card">
         <h3>Play every seat</h3>
         <p>You deal a table with the current rules, then set every player's secret spot and ability, settle the showdown, and see what the table learns.</p>
-        <p class="help">${rules.players} players, ${E.hiddenOutlawCount(rules)} hidden Outlaws, X = $${E.xFor(rules)}. Change these under Rules.</p>
+        <p class="help">${rules.players} players, ${E.hiddenOutlawCount(rules)} hidden Outlaws, X = ${nug(E.xFor(rules))}. Change these under Rules.</p>
         <div class="actions"><button class="primary" id="deal">Deal a table</button></div>
       </section>`;
     }
@@ -175,13 +176,13 @@
     const score = `<section class="card score">
       <div class="scoretop"><div><span class="big">${g.over ? 'Game over' : `Showdown ${g.showdown}`}</span> <span class="muted">${g.over ? '' : clock}</span></div>
       <button class="ghost small" id="peek">${ui.peek ? 'Hide hidden roles' : 'Show hidden roles'}</button></div>
-      <div class="haul"><div class="bar"><i style="width:${pct}%"></i></div><span>Haul $${g.haul} of $${g.X}${s.publicHaul ? '' : ' (secret at the table)'}</span></div>
+      <div class="haul"><div class="bar"><i style="width:${pct}%"></i></div><span>Haul ${nug(g.haul)} of ${nug(g.X)}${s.publicHaul ? '' : ' (secret at the table)'}</span></div>
       <div class="muted">${s.arrestRule === 'warrant' ? `Warrants left: ${g.warrantsLeft}. ` : ''}${s.arrestRule === 'tracked' ? `Most Wanted tracked: ${g.tracked ? 'yes' : 'not yet'}. ` : ''}Arrests: ${g.arrests}.</div>
     </section>`;
 
     let over = '';
     if (g.over) {
-      const why = { haul: `The Outlaws reached $${g.X}.`, arrest: 'The Sheriff arrested the Most Wanted.', heldOut: `The clock ran out with the haul under $${g.X}.`, clockNoArrest: 'The clock ran out with no arrest, so nobody wins.', stalled: `Nobody won by showdown ${E.SAFETY_CAP}.` }[g.endReason];
+      const why = { haul: `The Outlaws reached ${nug(g.X)}.`, arrest: 'The Sheriff arrested the Most Wanted.', heldOut: `The clock ran out with the haul under ${nug(g.X)}.`, clockNoArrest: 'The clock ran out with no arrest, so nobody wins.', stalled: `Nobody won by showdown ${E.SAFETY_CAP}.` }[g.endReason];
       const who = g.winner === 'law' ? 'Law wins' : g.winner === 'outlaw' ? 'Outlaws win' : 'Nobody wins';
       over = `<section class="card over ${g.winner}"><h2>${who}</h2><p>${why}</p>
         <div class="actions"><button class="primary" id="deal">Deal again</button><button class="ghost" data-tab="rules">Change rules</button></div></section>`;
@@ -215,7 +216,7 @@
   function pickPanel() {
     const g = game, s = g.s;
     const targets = g.targets;
-    const tHtml = targets.map(t => `<div class="target"><span class="emoji">${E.TARGETS[t.id].emoji}</span><b>${E.TARGETS[t.id].name}</b><span>$${t.gold}</span></div>`).join('');
+    const tHtml = targets.map(t => `<div class="target"><span class="emoji">${E.TARGETS[t.id].emoji}</span><b>${E.TARGETS[t.id].name}</b><span>${nug(t.gold)}</span></div>`).join('');
     const options = targets.map(t => [t.id, E.TARGETS[t.id].short]).concat(s.sitOut ? [['home', 'Home']] : []);
     const playerOpts = (selfId, filter) => g.seats.filter(x => x.id !== selfId && (!filter || filter(x))).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
 
@@ -265,9 +266,9 @@
     const spots = e.spots.map(r => {
       const t = E.TARGETS[r.target];
       const names = r.here.map(id => `<span class="nm ${g.seats[id].side}">${esc(g.seats[id].name)}</span>`).join(' ') || '<span class="muted">nobody</span>';
-      const res = r.winner === 'law' ? 'Law wins' : r.winner === 'outlaw' ? `Outlaws take $${r.moved}` : r.winner === 'split' ? `Tie, Outlaws get $${r.moved}` : r.winner === 'standoff' ? 'Tie, standoff' : 'Empty';
+      const res = r.winner === 'law' ? 'Law wins' : r.winner === 'outlaw' ? `Outlaws take ${nug(r.moved)}` : r.winner === 'split' ? `Tie, Outlaws get ${nug(r.moved)}` : r.winner === 'standoff' ? 'Tie, standoff' : 'Empty';
       const extra = [r.arrest ? 'Arrest!' : '', r.arrestMissed ? `Sheriff met the Most Wanted and won, but no arrest (${{ warrant: 'no warrant out', margin: 'not won by 2', tracked: 'not tracked yet' }[r.arrestMissed]})` : '', r.jailed != null ? `${g.seats[r.jailed].name} jailed` : '', r.pinned ? 'Sheriff pinned' : ''].filter(Boolean).join(' · ');
-      return `<div class="spot"><div><b>${t.emoji} ${t.short}</b> <span class="muted">$${r.gold} · Law ${r.L} vs Outlaws ${r.O}</span></div><div class="nms">${names}</div><div class="res ${r.winner}">${res}${extra ? ' · ' + esc(extra) : ''}</div></div>`;
+      return `<div class="spot"><div><b>${t.emoji} ${t.short}</b> <span class="muted">${nug(r.gold)} · Law ${r.L} vs Outlaws ${r.O}</span></div><div class="nms">${names}</div><div class="res ${r.winner}">${res}${extra ? ' · ' + esc(extra) : ''}</div></div>`;
     }).join('');
     const priv = e.privateNotes.length ? `<h4>Private info</h4><ul>${e.privateNotes.map(p => `<li><b>${esc(g.seats[p.seat].name)}:</b> ${esc(p.text)}</li>`).join('')}</ul>` : '';
     const lines = e.lines.length ? `<ul class="muted">${e.lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : '';
@@ -343,7 +344,7 @@
         <h4>How games ended</h4>
         <ul>${reasons.map(([l, c]) => `<li>${l}: ${pctTxt(c, n)}</li>`).join('')}</ul>
         <h4>Averages</h4>
-        <ul><li>Showdowns per game: ${r.avgShowdowns.toFixed(1)}</li><li>Outlaw haul: $${r.avgHaul.toFixed(1)} (X was $${r.x})</li><li>Arrests per game: ${r.avgArrests.toFixed(2)}</li></ul>
+        <ul><li>Showdowns per game: ${r.avgShowdowns.toFixed(1)}</li><li>Outlaw haul: ${nug(r.avgHaul.toFixed(1))} (X was ${nug(r.x)})</li><li>Arrests per game: ${r.avgArrests.toFixed(2)}</li></ul>
         <p class="help">${esc(last.label)}</p>
       </section>`;
     })() : '';

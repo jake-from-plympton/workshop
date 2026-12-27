@@ -4,24 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#2a1a10">
-  <title>Town Ain't Big Enough: rules sandbox</title>
+  <meta name="theme-color" content="#3b2414">
+  <title>Town Ain't Big Enough: practice game</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤠</text></svg>">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rye&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="demo.css">
 </head>
 <body>
-  <header>
-    <div class="banner">Design sandbox, not the real game</div>
-    <h1>Town Ain't Big Enough</h1>
-    <p class="sub">Flip the open rules, play every seat, or let bots run hundreds of games.</p>
-    <nav class="tabs">
-      <button data-tab="rules" class="on">Rules</button>
-      <button data-tab="play">Play every seat</button>
-      <button data-tab="bots">Bot runs</button>
+  <div class="demobar" id="demobar"></div>
+  <div class="phone">
+    <main id="screen"></main>
+    <nav class="tabbar" id="tabbar">
+      <button data-tab="game" class="on"><span>🤠</span>Game</button>
+      <button data-tab="roles"><span>🃏</span>Roles</button>
+      <button data-tab="rules"><span>📜</span>Rules</button>
     </nav>
-  </header>
-  <main id="view"></main>
+  </div>
   <script src="engine.js"></script>
-  <script src="app.js"></script>
+  <script src="demo.js"></script>
 </body>
 </html>
