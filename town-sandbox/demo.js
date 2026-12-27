@@ -36,12 +36,12 @@
     const lawWin = s.lawWin === 'gold' ? `hold them off for ${s.endMode === 'clock' ? s.showdowns + ' showdowns' : 'good'}` : s.lawWin === 'arrest' ? `catch ${mw.name} red-handed` : `catch ${mw.name} red-handed or hold them off`;
     return [
       ['🌵', 'Dust Gulch, 1878', 'A quiet town. Too quiet.'],
-      ['⛏️', 'The mine struck gold', 'Every showdown, more gold rolls into town.'],
+      ['⛏️', 'The mine struck gold', 'Every showdown, gold nuggets roll into town.'],
       ['🏦', 'The bank is full', 'And on shipment days, the train hauls gold away. 🚂'],
       ['⭐', `Sheriff ${sh.name}`, 'Keeps the peace. Everyone knows the badge.'],
       ['💀', `${mw.name} is Most Wanted`, 'Everyone knows that face too.'],
       ['🤫', 'Some of your neighbors ride with them', 'Nobody knows who. Yet.'],
-      ['💰', `Outlaws need ${nug(st.X)}`, `Law has to ${lawWin}.`],
+      ['🪙', `Outlaws need ${nug(st.X)}`, `Law has to ${lawWin}.`],
     ];
   }
   function showdownSteps() {
@@ -80,7 +80,9 @@
   }
 
   function advance() {
-    D.i++; D.sel = null; D.locked = false; D.flipped = false; D.tab = 'game';
+    D.i++; D.sel = null; D.locked = false; D.tab = 'game';
+    const nx = D.steps[D.i];
+    D.flipped = !!(nx && nx.kind === 'reveal' && nx.seat !== 0); // demo: only the first phone shows the face-down card
     const st = step();
     if (st && st.kind === 'results' && !st.done) {
       st.done = true;
@@ -158,7 +160,7 @@
     }
     if (k === 'reveal') {
       const me = seat(st.seat), r = E.ROLES[me.role];
-      if (!D.flipped) return `<div class="center"><p class="kicker">The cards are dealt</p><button class="poster" id="flip" style="font:inherit;color:inherit;cursor:pointer"><div class="big-emoji">🂠</div><h2>Tap to see who you are</h2><p class="small">Keep it hidden from your neighbors.</p></button></div>`;
+      if (!D.flipped) return `<div class="center"><p class="kicker">The cards are dealt</p><button class="poster" id="flip" style="font:inherit;color:inherit;cursor:pointer"><div class="big-emoji">🃏</div><h2>Tap to see who you are</h2><p class="small">Keep it hidden from your neighbors.</p></button></div>`;
       const knows = me.knows.length ? `<p class="small">You know ${me.knows.map(nameOf).join(' and ')} ${me.knows.length > 1 ? 'ride' : 'rides'} with you.</p>` : '';
       return `<div class="center fade">
         <div class="poster ${me.side}"><p class="kicker">You are</p><div class="big-emoji">${EMOJI[me.role]}</div><h1>${esc(r.name)}</h1>
@@ -211,7 +213,7 @@
     if (k === 'over') {
       const w = st2.winner;
       const why = { haul: `The Outlaws hauled ${nug(st2.haul)} out of town.`, arrest: 'The Sheriff caught the Most Wanted red-handed.', heldOut: `The Outlaws only got ${nug(st2.haul)} of ${nug(st2.X)}.`, clockNoArrest: 'Time\u2019s up, and nobody got arrested.', stalled: 'Nobody could finish it.' }[st2.endReason];
-      const big = w === 'law' ? ['⭐', 'Law and order!'] : w === 'outlaw' ? ['💰', 'Outlaws ride off rich!'] : ['🌵', 'Nobody wins'];
+      const big = w === 'law' ? ['⭐', 'Law and order!'] : w === 'outlaw' ? ['🪙', 'Outlaws ride off rich!'] : ['🌵', 'Nobody wins'];
       const who = st2.seats.map(x => `<span class="pill" style="border-color:${x.side === 'law' ? 'var(--law)' : 'var(--outlaw)'}">${EMOJI[x.role]} ${esc(x.name)}: ${esc(E.ROLES[x.role].name)}</span>`).join('');
       return `<div class="center"><div class="big-emoji">${big[0]}</div><h1>${big[1]}</h1><p class="sub">${esc(why)}</p>
         <div class="pills" style="justify-content:center">${who}</div>
@@ -236,7 +238,7 @@
     }).join('');
     const extra = e.publicLines.filter(l => !/^(🏦|🚂|🃏)/.test(l) && !/^Outlaw haul|^The haul/.test(l)).map(l => `<div class="note">${esc(l)}</div>`).join('');
     const pct = Math.min(100, Math.round(100 * st.haul / st.X));
-    const haul = s.publicHaul ? `<div class="haul"><div class="bar"><i style="width:${pct}%"></i></div><div class="lab"><span>💰 Outlaw haul</span><span>${nug(st.haul)} of ${nug(st.X)}</span></div></div>` : '<div class="note">🤫 The haul stays secret.</div>';
+    const haul = s.publicHaul ? `<div class="haul"><div class="bar"><i style="width:${pct}%"></i></div><div class="lab"><span>🪙 Outlaw haul</span><span>${nug(st.haul)} of ${nug(st.X)}</span></div></div>` : '<div class="note">🤫 The haul stays secret.</div>';
     return `<div class="center">${head('Every phone shows', `Showdown ${e.showdown} results`)}${rows}${extra}${haul}</div>`;
   }
 
@@ -269,7 +271,7 @@
     const tie = { standoff: 'A tie is a standoff. Nothing moves.', split: 'A tie lets the Outlaws slip away with half.', outlaw: 'A tie lets the Outlaws get away with it.', law: 'A tie goes to the Law.' }[s.tie];
     const jail = { off: 'Nobody gets jailed by vote or by losing.', losers: 'When Law wins a spot, one Outlaw there sits out the next showdown.', vote: 'Before a showdown, the town can vote one player into jail for it.' }[s.jail];
     const rows = [
-      ['💰', 'Outlaws win', `Get ${nug(X)} out of town.`],
+      ['🪙', 'Outlaws win', `Get ${nug(X)} out of town.`],
       ['⭐', 'Law wins', lawWin],
       ['⏳', 'How long', s.endMode === 'clock' ? `${s.showdowns} showdowns.` : 'Until someone wins.'],
       ['🔔', 'Showdowns', 'The host calls them. Everyone secretly picks a spot: bank, hustle, or the train on shipment days.'],
@@ -290,6 +292,7 @@
     const host = v === 0 ? ' (host)' : '';
     $('#demobar').innerHTML = `<div class="who"><span class="tag">Practice demo</span><br>Viewing <b>${esc(whoName)}\u2019s phone</b>${host}</div>
       ${action && !D.locked ? '<button id="bots" title="Bots make the rest of this showdown\u2019s choices">🤖 Bots finish</button>' : ''}
+      ${['intro', 'reveal'].includes(st.kind) ? '<button id="skip" title="Skip the intro and role cards">⏭ Skip</button>' : ''}
       <button class="next" id="next" ${info && !D.locked ? '' : 'disabled'}>Next ▶</button>
       <a href="lab/" title="Rules lab and bot runs">⚙️ Lab</a>`;
     document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === D.tab));
@@ -309,6 +312,7 @@
     if (t.dataset.tab) { D.tab = t.dataset.tab; render(); return; }
     if (t.id === 'next') { nextInfo(); return; }
     if (t.id === 'bots') { botsFinish(); return; }
+    if (t.id === 'skip') { while (step().kind === 'intro' || step().kind === 'reveal') D.i++; D.i--; advance(); return; }
     if (t.id === 'flip') { D.flipped = true; render(); return; }
     if (t.dataset.intro) { nextInfo(); return; }
     if (t.dataset.n) { D.n = Math.max(6, Math.min(14, D.n + Number(t.dataset.n))); render(); return; }
