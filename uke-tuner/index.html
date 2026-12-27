@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#1d2a4a">
+  <title>Uke Tuner · Jake &amp; Jared Workshop</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app" data-state="idle">
+    <header class="top">
+      <a class="back" href="../">← Workshop</a>
+      <h1>Uke Tuner</h1>
+      <span class="tuning">G C E A</span>
+    </header>
+
+    <section class="readout" aria-live="polite">
+      <div class="note" id="note">–</div>
+      <div class="sub" id="sub">Tap Start, then pluck a string</div>
+    </section>
+
+    <section class="gauge-wrap">
+      <svg class="gauge" viewBox="0 0 300 170" role="img" aria-label="Tuning needle">
+        <path class="arc" d="M 24 150 A 126 126 0 0 1 276 150" />
+        <path class="zone" id="zone" d="" />
+        <g id="ticks"></g>
+        <text class="lbl" x="34" y="166">♭ low</text>
+        <text class="lbl" x="266" y="166" text-anchor="end">high ♯</text>
+        <g id="needle" class="needle" transform="rotate(0 150 150)">
+          <line x1="150" y1="150" x2="150" y2="34" />
+        </g>
+        <circle class="hub" cx="150" cy="150" r="9" />
+      </svg>
+      <div class="advice" id="advice">&nbsp;</div>
+      <div class="cents" id="cents">&nbsp;</div>
+    </section>
+
+    <section class="strings">
+      <div class="strings-row" id="strings"></div>
+      <p class="hint" id="hint">Picks the closest string for you. Tap one to lock it.</p>
+    </section>
+
+    <div class="controls">
+      <button class="start" id="start" type="button">Start</button>
+      <p class="error" id="error" hidden></p>
+    </div>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
