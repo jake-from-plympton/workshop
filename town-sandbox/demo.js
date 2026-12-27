@@ -292,6 +292,7 @@
     const host = v === 0 ? ' (host)' : '';
     $('#demobar').innerHTML = `<div class="who"><span class="tag">Practice demo</span><br>Viewing <b>${esc(whoName)}\u2019s phone</b>${host}</div>
       ${action && !D.locked ? '<button id="bots" title="Bots make the rest of this showdown\u2019s choices">🤖 Bots finish</button>' : ''}
+      ${['intro', 'reveal'].includes(st.kind) ? '<button id="skip" title="Skip the intro and role cards">⏭ Skip</button>' : ''}
       <button class="next" id="next" ${info && !D.locked ? '' : 'disabled'}>Next ▶</button>
       <a href="lab/" title="Rules lab and bot runs">⚙️ Lab</a>`;
     document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === D.tab));
@@ -311,6 +312,7 @@
     if (t.dataset.tab) { D.tab = t.dataset.tab; render(); return; }
     if (t.id === 'next') { nextInfo(); return; }
     if (t.id === 'bots') { botsFinish(); return; }
+    if (t.id === 'skip') { while (step().kind === 'intro' || step().kind === 'reveal') D.i++; D.i--; advance(); return; }
     if (t.id === 'flip') { D.flipped = true; render(); return; }
     if (t.dataset.intro) { nextInfo(); return; }
     if (t.dataset.n) { D.n = Math.max(6, Math.min(14, D.n + Number(t.dataset.n))); render(); return; }
