@@ -48,6 +48,7 @@ main {
 
 /* Live states */
 [data-state="idle"] .needle, [data-state="listening"] .needle { opacity: .35; }
+[data-state="idle"] .note, [data-state="listening"] .note { opacity: .3; }
 [data-reading="in"] .note { color: var(--good); text-shadow: 0 0 28px rgba(75,224,160,.55); }
 [data-reading="in"] .needle line, [data-reading="in"] .advice { stroke: var(--good); color: var(--good); }
 [data-reading="flat"] .advice, [data-reading="sharp"] .advice { color: var(--warn); }
