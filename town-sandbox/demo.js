@@ -9,7 +9,7 @@
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   let saved = {};
-  try { saved = JSON.parse(localStorage.getItem('town-sandbox-v1') || '{}'); } catch (e) {}
+  try { saved = JSON.parse(localStorage.getItem('town-sandbox-v2') || '{}'); } catch (e) {}
   const rules = E.merged(saved.rules || {});
 
   const EMOJI = { sheriff: '⭐', most_wanted: '💀', deputy: '🔍', clerk: '📠', teller: '🏦', brakeman: '🚂', drunk: '🍺', right_hand: '🤝', forger: '✒️', gunslinger: '🔫', lookout: '🔭', townsfolk: '🏠', outlaw: '🐎' };

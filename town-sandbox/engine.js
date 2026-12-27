@@ -43,7 +43,7 @@
     spotMode: 'choose',        // choose | one
     targetsOffered: 3,         // 2 | 3
     shipment: 'alternate',     // alternate | random | always
-    goldBank: 3, goldTrain: 5, goldHustle: 1,
+    goldBank: 4, goldTrain: 7, goldHustle: 2,
     mineClimb: false,
     tie: 'standoff',           // standoff | split | law
     jail: 'off',               // off | losers | vote
@@ -85,12 +85,13 @@
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function merged(settings) { const s = Object.assign(clone(DEFAULTS), settings || {}); s.roles = Object.assign(clone(DEFAULTS.roles), (settings && settings.roles) || {}); return s; }
 
+  // Auto table, tuned with the bots so default rules split about 50/50: [hidden Outlaws, X nuggets]
+  const AUTO = { 6: [2, 13], 7: [2, 8], 8: [3, 12], 9: [4, 18], 10: [4, 11], 11: [5, 16], 12: [5, 12], 13: [6, 17], 14: [6, 13] };
   function hiddenOutlawCount(s) {
     if (s.hiddenOutlaws > 0) return Math.min(s.hiddenOutlaws, s.players - 3);
-    return Math.max(1, Math.round((s.players - 2) / 3));
+    return (AUTO[s.players] || AUTO[8])[0];
   }
-  function autoX(s) {
-    // About a third of all the gold the mine puts at stake over a 5-showdown game (or the set clock).
+  function goldAtStake(s) {
     const n = s.endMode === 'clock' ? s.showdowns : 5;
     let total = 0;
     for (let k = 1; k <= n; k++) {
@@ -100,7 +101,12 @@
       else if (s.targetsOffered === 2) total += ship * (s.goldTrain + (s.goldBank + s.goldHustle) / 2 + 2 * climb) + (1 - ship) * (s.goldBank + s.goldHustle + 2 * climb);
       else total += s.goldBank + s.goldHustle + 2 * climb + ship * (s.goldTrain + climb);
     }
-    return Math.max(2, Math.round(total / 3));
+    return total;
+  }
+  function autoX(s) {
+    // The tuned target for this table size, scaled to how much gold these rules put at stake (44 nuggets at default rules).
+    const base = (AUTO[s.players] || AUTO[8])[1];
+    return Math.max(2, Math.round(base * goldAtStake(s) / 44));
   }
   function xFor(s) { return s.X > 0 ? s.X : autoX(s); }
   function roleSide(role, s) {

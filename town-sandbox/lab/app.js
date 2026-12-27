@@ -5,14 +5,14 @@
   const nug = E.nug;
   const $ = sel => document.querySelector(sel);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const STORE = 'town-sandbox-v1';
+  const STORE = 'town-sandbox-v2';
 
   // ---------- rule switches ----------
   const SPEC = [
     { group: 'Table', items: [
       { key: 'players', label: 'Players', type: 'num', min: 6, max: 14, doc: 20 },
       { key: 'hiddenOutlaws', label: 'Hidden Outlaws', type: 'num', min: 0, max: 11, auto: true, doc: 20,
-        help: s => `Auto deals about a third of the hidden players as Outlaws: ${E.hiddenOutlawCount(s)} of ${s.players - 2} here, plus the Most Wanted.` },
+        help: s => `Auto is tuned with the bots for about a 50/50 split: ${E.hiddenOutlawCount(s)} of ${s.players - 2} hidden players here, plus the Most Wanted.` },
       { key: 'knowledge', label: 'Who knows whom at the start', type: 'seg', doc: 18, opts: [['chain', 'Chain'], ['all', 'All Outlaws'], ['none', 'Nobody']],
         help: () => 'Chain: each hidden Outlaw sees one other. All: hidden Outlaws see each other. Bots coordinate better the more they know.' },
       { key: 'bluffs', label: 'Outlaws get bluff roles', type: 'bool', doc: 17, help: () => 'Each hidden Outlaw is shown up to 3 Law roles nobody has.' },
@@ -22,7 +22,7 @@
         help: () => `"Until a win" has a safety stop at ${E.SAFETY_CAP} showdowns.` },
       { key: 'showdowns', label: 'Showdowns on the clock', type: 'num', min: 2, max: 12, doc: 22, show: s => s.endMode === 'clock' },
       { key: 'X', label: 'Nuggets the Outlaws need (X)', type: 'num', min: 0, max: 60, auto: true, doc: 23,
-        help: s => `Auto is about a third of the gold at stake over the game: ${nug(E.autoX(s))} with these rules.` },
+        help: s => `Auto is tuned with the bots for about a 50/50 split at default rules, then scaled to the gold at stake: ${nug(E.autoX(s))} here.` },
       { key: 'lawWin', label: 'How Law wins', type: 'seg', doc: 11, opts: [['both', 'Arrest or hold out'], ['gold', 'Hold out only'], ['arrest', 'Arrest only']] },
       { key: 'arrestEffect', label: 'What an arrest does', type: 'seg', doc: 28, opts: [['win', 'Law wins'], ['setback', 'Setback']],
         help: s => s.lawWin === 'gold' ? 'With "Hold out only", an arrest is always a setback.' : 'Setback: Outlaws lose half the haul and the Most Wanted sits out the next showdown.' },
