@@ -56,6 +56,7 @@ h2 { font-size: 26px; line-height: 1.1; margin: 0 0 6px; text-align: center; }
 .bigbtn { font-family: var(--west); font-size: 28px; color: #fff; background: var(--red); border: 4px solid var(--ink); border-radius: 22px; padding: 26px 16px; box-shadow: 0 8px 0 var(--ink); }
 
 /* waiting */
+.wait { text-align: center; }
 .wait .big-emoji { animation: sway 2.4s ease-in-out infinite; display: inline-block; }
 @keyframes sway { 0%,100% { transform: translateX(-14px) rotate(-8deg); } 50% { transform: translateX(14px) rotate(8deg); } }
 .locked { animation: pop .35s ease-out; }

@@ -121,7 +121,7 @@
   // ---------- screens ----------
   function choiceList(opts, grid) {
     return `<div class="choices ${grid ? 'grid' : ''}">${opts.map(o => `<button class="choice ${o.quiet ? 'quiet' : ''} ${String(D.sel) === String(o.v) ? 'on' : ''}" data-choose="${esc(o.v)}">${o.em ? `<span class="em">${o.em}</span>` : ''}<span>${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span></button>`).join('')}</div>
-      <button class="confirm" id="confirm" ${D.sel == null ? 'disabled' : ''}>${D.sel == null ? 'Pick one' : 'Lock it in'}</button>`;
+      <button class="confirm" id="confirm" ${D.sel == null ? 'disabled' : ''}>${D.sel == null ? 'Tap a choice first' : 'Lock it in'}</button>`;
   }
   const players = (selfId, filter) => g().seats.filter(x => x.id !== selfId && (!filter || filter(x))).map(x => ({ v: x.id, label: x.name, em: isLeader(x) ? EMOJI[x.role] : '' }));
   function head(kicker, title, sub) { return `<p class="kicker">${esc(kicker)}</p><h2>${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ''}`; }
