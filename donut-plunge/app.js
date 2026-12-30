@@ -39,14 +39,14 @@ else tbd($('where-spot'), 'Exact spot: coming soon');
 if (EVENT.donuts) $('donuts').textContent = EVENT.donuts;
 else $('donuts').textContent = 'Waiting for you on shore';
 
-// Countdown: to the plunge time, or to the start of Jan 1 until a time is set
+// Countdown: to the dunk time, or to the start of Jan 1 until a time is set
 const target = new Date(`${EVENT.date}T${EVENT.time || '00:00'}:00${EVENT.timeZoneOffset}`);
 if (!EVENT.time) $('countdown-label').textContent = 'New Year\u2019s Day in';
 
 function tick() {
   let ms = target - Date.now();
   if (ms <= 0) {
-    $('countdown-label').textContent = EVENT.time ? 'It\u2019s plunge time!' : 'It\u2019s Plunge Day!';
+    $('countdown-label').textContent = EVENT.time ? 'It\u2019s dunk time!' : 'It\u2019s Dunk Day!';
     $('clock').hidden = true;
     return;
   }
@@ -58,26 +58,6 @@ function tick() {
   setTimeout(tick, 1000 - (Date.now() % 1000));
 }
 tick();
-
-// Share: phone share sheet, else copy the link
-$('share').addEventListener('click', async () => {
-  const url = location.origin + location.pathname;
-  const text = 'New Year\u2019s Day Donut Plunge at Horsetooth. Take a dunk, get a donut. You in? 🍩🥶';
-  try {
-    if (navigator.share) { await navigator.share({ title: 'New Year\u2019s Day Donut Plunge', text, url }); return; }
-    await navigator.clipboard.writeText(`${text} ${url}`);
-    flash($('share'), '✓ Link copied');
-  } catch (e) {
-    if (e && e.name === 'AbortError') return;
-    window.prompt('Copy this link:', url);
-  }
-});
-
-function flash(btn, label) {
-  const old = btn.textContent;
-  btn.textContent = label;
-  setTimeout(() => (btn.textContent = old), 2200);
-}
 
 // Calendar file, only once a time is set
 if (EVENT.time) {
@@ -93,7 +73,7 @@ if (EVENT.time) {
       `UID:donut-plunge-${EVENT.date}@workshop`, `DTSTAMP:${z(new Date())}`,
       `DTSTART:${z(start)}`, `DTEND:${z(end)}`,
       'SUMMARY:New Year\u2019s Day Donut Plunge 🍩🥶', `LOCATION:${where.replace(/,/g, '\\,')}`,
-      'DESCRIPTION:Take a dunk\\, get a donut. Bring a towel and warm layers.',
+      'DESCRIPTION:Dunk for donuts! Bring dunk clothes\\, sandals\\, a towel\\, warm clothes and a hot drink.',
       'END:VEVENT', 'END:VCALENDAR'
     ].join('\r\n');
     const a = document.createElement('a');
@@ -132,9 +112,9 @@ async function rpc(fn, body) {
 }
 
 const CHOICES = {
-  plunge: { name: 'The Plunge', line: 'You\u2019re plunging! A donut has your name on it. 🍩', tally: 'plunging', btn: 'I\u2019m plunging! 🥶' },
-  warm: { name: 'Stay Warm', line: 'You\u2019re on towel duty. Your friends thank you. 🧣', tally: 'staying warm', btn: 'Count me in, warmly 🧣' },
-  maybe: { name: 'Game-Time Decision', line: 'Game-time decision. We\u2019ll see you on the shore! 🤷', tally: 'deciding on the shore', btn: 'I\u2019ll decide there 🤷' }
+  plunge: { name: 'The Dunk', line: 'You\u2019re dunking! A donut has your name on it. 🍩', tally: 'dunking', btn: 'I\u2019m dunking!' },
+  warm: { name: 'Stay Warm', line: 'You\u2019re on towel duty. 🧣', tally: 'staying warm', btn: 'I\u2019ll be there staying warm.' },
+  maybe: { name: 'Game-Time Decision', line: 'Game-time decision. 🤷', tally: 'might get cold feet 😂', btn: 'Hot or cold? We\u2019ll see!' }
 };
 
 function deviceId() {
@@ -166,7 +146,7 @@ function showGuests(list) {
   const parts = ['plunge', 'warm', 'maybe'].filter((k) => c[k] > 0).map((k) => `${c[k]} ${CHOICES[k].tally}`);
   $('tally').textContent = parts.length ? parts.join(' · ') : 'Nobody yet. Be the first!';
   const box = $('guest-groups'); box.textContent = '';
-  [['plunge', '🥶🍩 The Plunge'], ['warm', '🧣 Stay Warm'], ['maybe', '🤷 Game-Time Decision']].forEach(([k, label]) => {
+  [['plunge', '🥶🍩 The Dunk'], ['warm', '🧣 Stay Warm'], ['maybe', '🤷 Game-Time Decision']].forEach(([k, label]) => {
     const people = list.filter((p) => p.choice === k);
     if (!people.length) return;
     const g = document.createElement('div'); g.className = `guest-group ${k}`;
@@ -227,14 +207,14 @@ async function loadHost() {
     const c = data.counts;
     $('host').hidden = false;
     const box = $('host-counts'); box.textContent = '';
-    [['plunge', '🍩 Plunging'], ['warm', '🧣 Warm'], ['maybe', '🤷 Maybe']].forEach(([k, label]) => {
+    [['plunge', '🍩 Dunking'], ['warm', '🧣 Warm'], ['maybe', '🤷 Maybe']].forEach(([k, label]) => {
       const d = document.createElement('div');
       const b = document.createElement('b'); b.textContent = c[k];
       const sp = document.createElement('span'); sp.textContent = label;
       d.append(b, sp); box.appendChild(d);
     });
     const low = c.plunge, high = c.plunge + c.maybe;
-    $('donut-plan').textContent = low === high ? `Donuts: plan for ${low}.` : `Donuts: plan for ${low} to ${high} (plungers, plus the maybes).`;
+    $('donut-plan').textContent = low === high ? `Donuts: plan for ${low}.` : `Donuts: plan for ${low} to ${high} (dunkers, plus the maybes).`;
     const list = $('host-list'); list.textContent = '';
     ['plunge', 'warm', 'maybe'].forEach((k) => {
       const names = data.people.filter((p) => p.choice === k).map((p) => p.name);
