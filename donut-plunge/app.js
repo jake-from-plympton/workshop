@@ -159,11 +159,24 @@ function syncButton() {
 }
 form.addEventListener('change', syncButton);
 
-function showTally(c) {
-  if (!c) return;
+function showGuests(list) {
+  if (!Array.isArray(list)) return;
+  const c = { plunge: 0, warm: 0, maybe: 0 };
+  list.forEach((p) => { if (c[p.choice] !== undefined) c[p.choice]++; });
   const parts = ['plunge', 'warm', 'maybe'].filter((k) => c[k] > 0).map((k) => `${c[k]} ${CHOICES[k].tally}`);
-  $('tally').textContent = parts.length ? parts.join(' · ') : 'Be the first to say you\u2019re in!';
+  $('tally').textContent = parts.length ? parts.join(' · ') : 'Nobody yet. Be the first!';
+  const box = $('guest-groups'); box.textContent = '';
+  [['plunge', '🥶🍩 The Plunge'], ['warm', '🧣 Stay Warm'], ['maybe', '🤷 Game-Time Decision']].forEach(([k, label]) => {
+    const people = list.filter((p) => p.choice === k);
+    if (!people.length) return;
+    const g = document.createElement('div'); g.className = `guest-group ${k}`;
+    const h = document.createElement('h4'); h.textContent = `${label} (${people.length})`;
+    const names = document.createElement('div'); names.className = 'names';
+    people.forEach((p) => { const sp = document.createElement('span'); sp.textContent = p.name; names.appendChild(sp); });
+    g.append(h, names); box.appendChild(g);
+  });
 }
+async function refreshGuests() { try { showGuests(await rpc('dp_list')); } catch (e) { /* nice-to-have */ } }
 
 function showDone(name, choice) {
   $('done-line').textContent = `${name}: ${CHOICES[choice].line}`;
@@ -179,9 +192,9 @@ form.addEventListener('submit', async (e) => {
   if (!name) { $('rsvp-msg').textContent = 'Add your name so Jake knows who\u2019s coming.'; $('name').focus(); return; }
   btn.disabled = true; $('rsvp-msg').textContent = 'Saving…';
   try {
-    const counts = await rpc('dp_rsvp', { p_device: DEVICE, p_name: name, p_choice: choice });
+    await rpc('dp_rsvp', { p_device: DEVICE, p_name: name, p_choice: choice });
     $('rsvp-msg').textContent = '';
-    showTally(counts);
+    refreshGuests();
     showDone(name, choice);
   } catch (err) {
     $('rsvp-msg').textContent = 'That didn\u2019t save. Check your signal and try again.';
@@ -194,8 +207,8 @@ $('rsvp-change').addEventListener('click', () => {
 
 (async function loadRsvp() {
   try {
-    const [mine, counts] = await Promise.all([rpc('dp_mine', { p_device: DEVICE }), rpc('dp_counts')]);
-    showTally(counts);
+    refreshGuests();
+    const mine = await rpc('dp_mine', { p_device: DEVICE });
     if (mine && mine.choice) {
       $('name').value = mine.name;
       const r = form.querySelector(`input[value="${mine.choice}"]`);

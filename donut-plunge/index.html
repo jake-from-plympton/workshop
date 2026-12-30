@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
   <div class="sprinkles" aria-hidden="true"></div>
@@ -78,15 +78,20 @@
             <span class="text"><b>Game-Time Decision</b><small>I'll decide on the shore.</small></span>
           </label>
         </div>
-        <input id="name" name="name" class="name" type="text" maxlength="40" placeholder="Your name" autocomplete="given-name" required>
+        <input id="name" name="name" class="name" type="text" maxlength="40" placeholder="Your first name" autocomplete="given-name" required>
         <button id="rsvp-btn" class="btn primary" type="submit" disabled>Pick one above</button>
+        <p class="name-note">Your name shows on the guest list below.</p>
         <p class="rsvp-msg" id="rsvp-msg" role="status"></p>
       </form>
       <div class="done" id="rsvp-done" hidden>
         <p class="done-line" id="done-line"></p>
         <button id="rsvp-change" class="btn small" type="button">Change my answer</button>
       </div>
-      <p class="tally" id="tally"></p>
+      <div class="guests" id="guests">
+        <h3>Who's in</h3>
+        <p class="tally" id="tally"></p>
+        <div class="guest-groups" id="guest-groups"></div>
+      </div>
     </section>
 
     <section class="countdown" aria-live="polite">
@@ -128,6 +133,6 @@
   </main>
   <img class="footer-art" src="footer.webp" width="1200" height="211" alt="" loading="lazy">
 
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
