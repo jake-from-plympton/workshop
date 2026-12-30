@@ -69,16 +69,16 @@ if (EVENT.time) {
     const z = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const where = ['Horsetooth Reservoir', EVENT.spot].filter(Boolean).join(', ');
     const ics = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Donut Plunge//EN', 'BEGIN:VEVENT',
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Donut Dunk//EN', 'BEGIN:VEVENT',
       `UID:donut-plunge-${EVENT.date}@workshop`, `DTSTAMP:${z(new Date())}`,
       `DTSTART:${z(start)}`, `DTEND:${z(end)}`,
-      'SUMMARY:New Year\u2019s Day Donut Plunge 🍩🥶', `LOCATION:${where.replace(/,/g, '\\,')}`,
+      'SUMMARY:New Year\u2019s Day Donut Dunk 🍩🥶', `LOCATION:${where.replace(/,/g, '\\,')}`,
       'DESCRIPTION:Dunk for donuts! Bring dunk clothes\\, sandals\\, a towel\\, warm clothes and a hot drink.',
       'END:VEVENT', 'END:VCALENDAR'
     ].join('\r\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-    a.download = 'donut-plunge.ics';
+    a.download = 'donut-dunk.ics';
     a.click();
   });
 }
