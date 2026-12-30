@@ -8,15 +8,6 @@ const EVENT = {
   timeZoneOffset: '-07:00' // Mountain Standard Time in January
 };
 
-// Optional pictures. Drop a file in this folder and put its name here.
-// Until then the page uses its built-in donut and waves.
-// (The round badge, badge.webp, is already in the page under the title.)
-const IMAGES = {
-  hero: null,    // e.g. 'hero.jpg'   wide picture, shown under the badge
-  footer: null   // e.g. 'footer.jpg' wavy strip at the bottom
-};
-// =====================================
-
 const $ = (id) => document.getElementById(id);
 
 function tbd(el, text) {
@@ -30,16 +21,6 @@ function fmtTime(hhmm) {
   const h12 = ((h + 11) % 12) + 1;
   return m ? `${h12}:${String(m).padStart(2, '0')} ${ampm}` : `${h12} ${ampm}`;
 }
-
-// Pictures
-function addImg(file, cls, place) {
-  const img = new Image();
-  img.src = file; img.alt = ''; img.className = cls;
-  img.onerror = () => img.remove();
-  place(img);
-}
-if (IMAGES.hero) addImg(IMAGES.hero, 'hero-img', (i) => document.querySelector('.badge-hero').after(i));
-if (IMAGES.footer) addImg(IMAGES.footer, 'footer-img', (i) => document.querySelector('footer').before(i));
 
 // Facts
 if (EVENT.time) $('when-time').textContent = fmtTime(EVENT.time);
