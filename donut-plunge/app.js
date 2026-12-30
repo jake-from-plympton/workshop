@@ -59,30 +59,6 @@ function tick() {
 }
 tick();
 
-// Calendar file, only once a time is set
-if (EVENT.time) {
-  const cal = $('cal');
-  cal.hidden = false;
-  cal.addEventListener('click', () => {
-    const start = target;
-    const end = new Date(start.getTime() + 60 * 60 * 1000);
-    const z = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-    const where = ['Horsetooth Reservoir', EVENT.spot].filter(Boolean).join(', ');
-    const ics = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Donut Dunk//EN', 'BEGIN:VEVENT',
-      `UID:donut-plunge-${EVENT.date}@workshop`, `DTSTAMP:${z(new Date())}`,
-      `DTSTART:${z(start)}`, `DTEND:${z(end)}`,
-      'SUMMARY:New Year\u2019s Day Donut Dunk 🍩🥶', `LOCATION:${where.replace(/,/g, '\\,')}`,
-      'DESCRIPTION:Dunk for donuts! Bring dunk clothes\\, sandals\\, a towel\\, warm clothes and a hot drink.',
-      'END:VEVENT', 'END:VCALENDAR'
-    ].join('\r\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-    a.download = 'donut-dunk.ics';
-    a.click();
-  });
-}
-
 // Falling sprinkles
 (function sprinkles() {
   const box = document.querySelector('.sprinkles');
