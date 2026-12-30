@@ -2,9 +2,9 @@
 // Leave a value as null to show it as "to be announced" on the page.
 const EVENT = {
   date: '2027-01-01',     // New Year's Day
-  time: null,             // e.g. '10:00' (24-hour, Mountain Time)
-  spot: null,             // e.g. 'South Bay swim beach'
-  donuts: null,           // e.g. 'A dozen of the good ones, on me'
+  time: '10:30',          // 24-hour, Mountain Time
+  spot: 'Sunrise Swim Area',
+  donuts: 'You plunge, you get a donut!',
   timeZoneOffset: '-07:00' // Mountain Standard Time in January
 };
 
@@ -26,7 +26,14 @@ function fmtTime(hhmm) {
 if (EVENT.time) $('when-time').textContent = fmtTime(EVENT.time);
 else tbd($('when-time'), 'Time: coming soon');
 
-if (EVENT.spot) $('where-spot').textContent = EVENT.spot;
+if (EVENT.spot) {
+  $('where-spot').textContent = EVENT.spot + ' · Map ↗';
+  const q = encodeURIComponent(EVENT.spot + ', Horsetooth Reservoir, Colorado');
+  const a = document.createElement('a');
+  a.className = 'fact-link'; a.href = 'https://www.google.com/maps/search/?api=1&query=' + q; a.target = '_blank'; a.rel = 'noopener';
+  a.setAttribute('aria-label', 'Open ' + EVENT.spot + ' in maps');
+  $('where-spot').closest('.fact').appendChild(a);
+}
 else tbd($('where-spot'), 'Exact spot: coming soon');
 
 if (EVENT.donuts) $('donuts').textContent = EVENT.donuts;

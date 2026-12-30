@@ -46,7 +46,7 @@ h1 { margin: 6px 0 0; padding: 0 .06em .14em; font-size: clamp(64px, 20vw, 108px
 
 /* Facts */
 .facts { display: grid; gap: 10px; margin-top: 18px; }
-.fact { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); }
+.fact { position: relative; display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); }
 .fact .icon { font-size: 30px; flex: 0 0 auto; }
 .fact div { display: flex; flex-direction: column; min-width: 0; }
 .label { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--ice); }
@@ -131,3 +131,6 @@ footer { margin-top: 32px; text-align: center; color: rgba(244, 251, 255, .6); f
 .host-group h3 { margin: 0 0 4px; font-size: 15px; color: var(--ice); }
 .host-group p { margin: 0; color: var(--ink); line-height: 1.5; }
 .host .btn.small { margin-top: 12px; }
+
+.fact-link { position: absolute; inset: 0; border-radius: 20px; }
+.fact-link:focus-visible { outline: 3px solid var(--gold); }
