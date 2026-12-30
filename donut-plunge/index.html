@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0f3b5c">
+  <title>The Donut Plunge · New Year's Day 2027</title>
+  <meta name="description" content="1st Annual New Year's Day Donut Plunge. Take a dunk in Horsetooth Reservoir, get a donut.">
+  <meta property="og:title" content="The 1st Annual Donut Plunge 🍩🥶">
+  <meta property="og:description" content="New Year's Day at Horsetooth Reservoir. Take a dunk, get a donut.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jake-from-plympton.github.io/workshop/donut-plunge/">
+  <meta property="og:image" content="https://jake-from-plympton.github.io/workshop/donut-plunge/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍩</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sprinkles" aria-hidden="true"></div>
+
+  <main>
+    <header class="hero">
+      <p class="kicker">The 1st Annual</p>
+      <h1>Donut<br>Plunge</h1>
+      <p class="tagline">Take a dunk. Get a donut.</p>
+
+      <div class="donut-stage" aria-hidden="true">
+        <svg class="donut" viewBox="0 0 200 200">
+          <defs>
+            <radialGradient id="dough" cx="50%" cy="45%" r="60%">
+              <stop offset="0%" stop-color="#f6c27a"/><stop offset="100%" stop-color="#c98436"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="104" r="86" fill="#9a5d22" opacity=".35"/>
+          <circle cx="100" cy="100" r="86" fill="url(#dough)"/>
+          <path d="M100 22c30 0 58 14 70 36 9 16 2 26 8 40 7 17-6 34-20 42-14 9-22 22-44 24-20 2-30-8-48-12-19-5-34-14-40-34-6-19 4-28 2-44-2-18 10-34 28-44 13-6 26-8 44-8z" fill="#ff7eb6"/>
+          <path d="M100 22c30 0 58 14 70 36 4 7 5 12 5 18-12-24-40-42-75-42S38 50 26 74c0-12 6-24 18-32 15-12 36-20 56-20z" fill="#fff" opacity=".22"/>
+          <circle cx="100" cy="100" r="28" fill="#9a5d22"/>
+          <circle cx="100" cy="98" r="27" fill="#0d3350"/>
+          <g stroke-width="7" stroke-linecap="round">
+            <line x1="60" y1="52" x2="70" y2="48" stroke="#ffe066"/>
+            <line x1="132" y1="50" x2="140" y2="58" stroke="#7ce0ff"/>
+            <line x1="150" y1="96" x2="152" y2="108" stroke="#ffffff"/>
+            <line x1="46" y1="100" x2="50" y2="112" stroke="#7ce0ff"/>
+            <line x1="62" y1="146" x2="72" y2="150" stroke="#ffe066"/>
+            <line x1="120" y1="150" x2="130" y2="144" stroke="#ffffff"/>
+            <line x1="96" y1="44" x2="106" y2="46" stroke="#9dffa4"/>
+            <line x1="140" y1="126" x2="146" y2="120" stroke="#9dffa4"/>
+            <line x1="56" y1="76" x2="58" y2="86" stroke="#ffffff"/>
+          </g>
+        </svg>
+        <svg class="waves" viewBox="0 0 400 60" preserveAspectRatio="none">
+          <path d="M0 22 Q25 8 50 22 T100 22 T150 22 T200 22 T250 22 T300 22 T350 22 T400 22 V60 H0z" fill="rgba(124,224,255,.55)"/>
+          <path d="M0 32 Q25 20 50 32 T100 32 T150 32 T200 32 T250 32 T300 32 T350 32 T400 32 V60 H0z" fill="#2a8fc1"/>
+        </svg>
+      </div>
+    </header>
+
+    <section class="facts">
+      <div class="fact">
+        <span class="icon" aria-hidden="true">📅</span>
+        <div><span class="label">When</span><strong id="when">Friday, Jan 1</strong><span id="when-time" class="sub"></span></div>
+      </div>
+      <div class="fact">
+        <span class="icon" aria-hidden="true">📍</span>
+        <div><span class="label">Where</span><strong>Horsetooth Reservoir</strong><span id="where-spot" class="sub"></span></div>
+      </div>
+      <div class="fact">
+        <span class="icon" aria-hidden="true">🍩</span>
+        <div><span class="label">Donuts</span><strong id="donuts"></strong></div>
+      </div>
+    </section>
+
+    <section class="countdown" aria-live="polite">
+      <p class="label" id="countdown-label">Plunge in</p>
+      <div class="clock" id="clock">
+        <div><b id="d">0</b><span>days</span></div>
+        <div><b id="h">0</b><span>hrs</span></div>
+        <div><b id="m">0</b><span>min</span></div>
+        <div><b id="s">0</b><span>sec</span></div>
+      </div>
+    </section>
+
+    <section class="steps">
+      <h2>How it works</h2>
+      <ol>
+        <li><span class="num">1</span><span><b>Show up.</b> Bring a friend. Bring your bravery.</span></li>
+        <li><span class="num">2</span><span><b>Dunk.</b> All the way under counts. Toes count too.</span></li>
+        <li><span class="num">3</span><span><b>Donut.</b> You earned it. 2027 starts sweet.</span></li>
+      </ol>
+    </section>
+
+    <section class="bring">
+      <h2>Bring</h2>
+      <ul class="chips">
+        <li>🧺 Big towel</li>
+        <li>🧥 Warm layers</li>
+        <li>🩴 Sandals or water shoes</li>
+        <li>☕ Something hot</li>
+      </ul>
+      <p class="safety">🥶 Quick in, quick out, and nobody plunges alone.</p>
+    </section>
+
+    <section class="actions">
+      <button id="share" class="btn primary" type="button">📲 Send to a friend</button>
+      <button id="cal" class="btn" type="button" hidden>🗓️ Add to calendar</button>
+    </section>
+
+    <footer>Hosted by Jake · See you in the water 🌊</footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
