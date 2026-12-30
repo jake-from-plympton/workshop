@@ -4,7 +4,7 @@ const EVENT = {
   date: '2027-01-01',     // New Year's Day
   time: '10:30',          // 24-hour, Mountain Time
   spot: 'Sunrise Swim Area',
-  donuts: 'You plunge, you get a donut!',
+  donuts: 'Dunk for donuts!',
   timeZoneOffset: '-07:00' // Mountain Standard Time in January
 };
 
@@ -64,7 +64,7 @@ $('share').addEventListener('click', async () => {
   const url = location.origin + location.pathname;
   const text = 'New Year\u2019s Day Donut Plunge at Horsetooth. Take a dunk, get a donut. You in? 🍩🥶';
   try {
-    if (navigator.share) { await navigator.share({ title: 'The Donut Plunge', text, url }); return; }
+    if (navigator.share) { await navigator.share({ title: 'New Year\u2019s Day Donut Plunge', text, url }); return; }
     await navigator.clipboard.writeText(`${text} ${url}`);
     flash($('share'), '✓ Link copied');
   } catch (e) {
@@ -92,7 +92,7 @@ if (EVENT.time) {
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Donut Plunge//EN', 'BEGIN:VEVENT',
       `UID:donut-plunge-${EVENT.date}@workshop`, `DTSTAMP:${z(new Date())}`,
       `DTSTART:${z(start)}`, `DTEND:${z(end)}`,
-      'SUMMARY:Donut Plunge 🍩🥶', `LOCATION:${where.replace(/,/g, '\\,')}`,
+      'SUMMARY:New Year\u2019s Day Donut Plunge 🍩🥶', `LOCATION:${where.replace(/,/g, '\\,')}`,
       'DESCRIPTION:Take a dunk\\, get a donut. Bring a towel and warm layers.',
       'END:VEVENT', 'END:VCALENDAR'
     ].join('\r\n');
