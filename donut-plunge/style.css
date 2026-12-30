@@ -104,6 +104,8 @@ footer { margin-top: 32px; text-align: center; color: rgba(244, 251, 255, .6); f
 .choice.plunge { background: linear-gradient(180deg, #ffd0e6, #ff8cc0); --edge: #c24d86; }
 .choice.warm { background: linear-gradient(180deg, #ffe2b8, #ffb45e); --edge: #c47a24; }
 .choice.maybe { background: linear-gradient(180deg, #d9f6ff, #8fe2ff); --edge: #3f9ec4; }
+.choice.no { background: linear-gradient(180deg, #ece6f5, #c9bedb); --edge: #8a7ca3; }
+.choice .emoji-text { display: grid; place-items: center; font-size: 30px; background: #fff; }
 .choice:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--edge), 0 4px 10px rgba(0, 0, 0, .3); }
 .choice input { position: absolute; opacity: 0; pointer-events: none; }
 .choice .emoji { flex: 0 0 60px; width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; }
@@ -132,7 +134,7 @@ footer { margin-top: 32px; text-align: center; color: rgba(244, 251, 255, .6); f
 .tally { margin: 4px 0 0; color: var(--muted); font-weight: 700; font-size: 15px; }
 .guest-group { margin-top: 12px; }
 .guest-group h4 { margin: 0 0 6px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
-.guest-group.plunge h4 { color: var(--pink); } .guest-group.warm h4 { color: var(--sun); } .guest-group.maybe h4 { color: var(--ice); }
+.guest-group.plunge h4 { color: var(--pink); } .guest-group.warm h4 { color: var(--sun); } .guest-group.maybe h4 { color: var(--ice); } .guest-group.no h4 { color: #c9bedb; }
 .names { display: flex; flex-wrap: wrap; gap: 6px; }
 .names span { padding: 5px 11px; border-radius: 999px; background: rgba(255, 255, 255, .1); border: 1px solid var(--line); font-weight: 700; font-size: 15px; }
 .names span.me { border-color: var(--gold); }
@@ -141,7 +143,7 @@ footer { margin-top: 32px; text-align: center; color: rgba(244, 251, 255, .6); f
 .host { margin-top: 18px; padding: 16px; border-radius: 22px; background: rgba(255, 224, 102, .12); border: 2px dashed rgba(255, 224, 102, .6); }
 .host .label { margin: 0; color: var(--gold); }
 .host h2 { margin: 4px 0 10px; }
-.host-counts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.host-counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
 .host-counts div { padding: 10px 4px; border-radius: 14px; background: rgba(0, 0, 0, .25); }
 .host-counts b { display: block; font-size: 28px; font-weight: 900; }
 .host-counts span { font-size: 12px; color: var(--muted); font-weight: 700; }

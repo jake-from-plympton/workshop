@@ -1,7 +1,7 @@
 // ===== Event details: edit these =====
 // Leave a value as null to show it as "to be announced" on the page.
 const EVENT = {
-  date: '2027-01-01',     // New Year's Day
+  date: '2027-01-03',     // Sunday
   time: '10:30',          // 24-hour, Mountain Time
   spot: 'Sunrise Swim Area',
   donuts: 'Dunk for donuts!',
@@ -39,9 +39,9 @@ else tbd($('where-spot'), 'Exact spot: coming soon');
 if (EVENT.donuts) $('donuts').textContent = EVENT.donuts;
 else $('donuts').textContent = 'Waiting for you on shore';
 
-// Countdown: to the dunk time, or to the start of Jan 1 until a time is set
+// Countdown: to the dunk time, or to the start of the day until a time is set
 const target = new Date(`${EVENT.date}T${EVENT.time || '00:00'}:00${EVENT.timeZoneOffset}`);
-if (!EVENT.time) $('countdown-label').textContent = 'New Year\u2019s Day in';
+if (!EVENT.time) $('countdown-label').textContent = 'Dunk Day in';
 
 function tick() {
   let ms = target - Date.now();
@@ -90,7 +90,8 @@ async function rpc(fn, body) {
 const CHOICES = {
   plunge: { name: 'The Dunk', line: 'You\u2019re dunking! A donut has your name on it. 🍩', tally: 'dunking', btn: 'I\u2019m dunking!' },
   warm: { name: 'Stay Warm', line: 'You\u2019re on towel duty. 🧣', tally: 'staying warm', btn: 'I\u2019ll be there staying warm.' },
-  maybe: { name: 'Game-Time Decision', line: 'Game-time decision. 🤷', tally: 'might get cold feet 😂', btn: 'Hot or cold? We\u2019ll see!' }
+  maybe: { name: 'Game-Time Decision', line: 'Game-time decision. 🤷', tally: 'might get cold feet 😂', btn: 'Hot or cold? We\u2019ll see!' },
+  no: { name: 'Can\u2019t Make It', line: 'Can\u2019t make it. 👋', tally: 'can\u2019t make it', btn: 'Can\u2019t make it' }
 };
 
 function deviceId() {
@@ -117,12 +118,12 @@ form.addEventListener('change', syncButton);
 
 function showGuests(list) {
   if (!Array.isArray(list)) return;
-  const c = { plunge: 0, warm: 0, maybe: 0 };
+  const c = { plunge: 0, warm: 0, maybe: 0, no: 0 };
   list.forEach((p) => { if (c[p.choice] !== undefined) c[p.choice]++; });
-  const parts = ['plunge', 'warm', 'maybe'].filter((k) => c[k] > 0).map((k) => `${c[k]} ${CHOICES[k].tally}`);
+  const parts = ['plunge', 'warm', 'maybe', 'no'].filter((k) => c[k] > 0).map((k) => `${c[k]} ${CHOICES[k].tally}`);
   $('tally').textContent = parts.length ? parts.join(' · ') : 'Nobody yet. Be the first!';
   const box = $('guest-groups'); box.textContent = '';
-  [['plunge', '🥶🍩 The Dunk'], ['warm', '🧣 Stay Warm'], ['maybe', '🤷 Game-Time Decision']].forEach(([k, label]) => {
+  [['plunge', '🥶🍩 The Dunk'], ['warm', '🧣 Stay Warm'], ['maybe', '🤷 Game-Time Decision'], ['no', '👋 Can\u2019t Make It']].forEach(([k, label]) => {
     const people = list.filter((p) => p.choice === k);
     if (!people.length) return;
     const g = document.createElement('div'); g.className = `guest-group ${k}`;
@@ -183,7 +184,7 @@ async function loadHost() {
     const c = data.counts;
     $('host').hidden = false;
     const box = $('host-counts'); box.textContent = '';
-    [['plunge', '🍩 Dunking'], ['warm', '🧣 Warm'], ['maybe', '🤷 Maybe']].forEach(([k, label]) => {
+    [['plunge', '🍩 Dunking'], ['warm', '🧣 Warm'], ['maybe', '🤷 Maybe'], ['no', '👋 Can\u2019t']].forEach(([k, label]) => {
       const d = document.createElement('div');
       const b = document.createElement('b'); b.textContent = c[k];
       const sp = document.createElement('span'); sp.textContent = label;
@@ -192,7 +193,7 @@ async function loadHost() {
     const low = c.plunge, high = c.plunge + c.maybe;
     $('donut-plan').textContent = low === high ? `Donuts: plan for ${low}.` : `Donuts: plan for ${low} to ${high} (dunkers, plus the maybes).`;
     const list = $('host-list'); list.textContent = '';
-    ['plunge', 'warm', 'maybe'].forEach((k) => {
+    ['plunge', 'warm', 'maybe', 'no'].forEach((k) => {
       const names = data.people.filter((p) => p.choice === k).map((p) => p.name);
       if (!names.length) return;
       const g = document.createElement('div'); g.className = 'host-group';
